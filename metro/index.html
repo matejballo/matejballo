@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metro ve štatlu</title>
+<meta name="description" content="Postav metro v Brně. Krátká logická hra na skutečné mapě Brna, s hantecem, hospodami a slizovkou.">
+<meta property="og:title" content="Metro ve štatlu">
+<meta property="og:description" content="Brno metro nikdy mít nebude. Tak si ho postav sám.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e30613'/%3E%3Ctext x='32' y='47' font-family='Arial' font-weight='900' font-size='44' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<script>if(/\/metro$/.test(location.pathname))location.replace(location.pathname+'/'+location.search)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;800;900&family=Fira+Sans+Condensed:wght@700;800;900&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brněnský humor a hantec, hravé, ale MHD bereme vážně
+   IDEA: bok šaliny (krémová nahoře, červená dole) a skutečná mapa Brna, na kterou kreslíš metro fixou
+   PICTURE: celé Brno z OpenStreetMap, 48 čtvrtí, ulice, Svratka a Svitava; navrch tlusté barevné linky
+   COLOUR and TYPE: brněnská červená #e30613, modrá jako ze šaliny #1f3c88, krém, funky žlutá a mint; Fira Sans + VT323 na LED tabuli
+   LAYOUT: lišta jako šalina, nástroje, mapa vlevo, odjezdová tabule vpravo; pod 900px pod sebou */
+:root{color-scheme:light dark;--red:#e30613;--blue:#1f3c88;--yel:#ffd23f;--mint:#3ddc97;--pink:#ff5fa8;
+ --bg:light-dark(#fff4e0,#141a2e);--card:light-dark(#ffffff,#1f2742);--ink:light-dark(#1a1a2e,#f4efe4);--line:light-dark(#1a1a2e,#0b0f1d);--mut:light-dark(#5b5b70,#aab0c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+.top{background:linear-gradient(#fbf3e2 0 58%,var(--blue) 58% 62%,var(--red) 62%);padding:10px max(2vw,12px) 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:4px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;color:#1a1a2e;margin-right:auto}
+.logo b{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--red);color:#fff;font:900 30px/1 "Fira Sans Condensed";border:3px solid #1a1a2e;box-shadow:3px 3px 0 #1a1a2e;transform:rotate(-6deg)}
+.logo h1{font:900 clamp(24px,3.4vw,36px)/1 "Fira Sans Condensed";margin:0;letter-spacing:-.5px}
+.logo small{display:block;font:600 13px/1.2 "Fira Sans";color:#5b5b70}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#fff;color:#1a1a2e;border:3px solid #1a1a2e;border-radius:999px;padding:3px 12px;font-weight:800;white-space:nowrap;box-shadow:3px 3px 0 #1a1a2e;font-size:15px;display:flex;align-items:center;gap:6px}
+.pill i{font-style:normal;font-weight:600;color:#5b5b70}
+.meter{width:60px;height:10px;border:2px solid #1a1a2e;border-radius:6px;overflow:hidden;background:#eee}.meter span{display:block;height:100%;background:var(--red);width:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px max(2vw,12px) 6px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:6px 14px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;box-shadow:3px 3px 0 var(--line);transition:transform .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.on{background:var(--yel);color:#1a1a2e}
+.btn:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.sep{width:3px;height:30px;background:var(--line);border-radius:2px;opacity:.25}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;border:3px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:3px 3px 0 var(--line);background:var(--card)}
+.chip .lt{min-width:44px;min-height:38px;border:0;color:#fff;font:900 20px "Fira Sans Condensed";text-shadow:1px 1px 0 rgba(0,0,0,.35);padding:0 8px}
+.chip.sel{outline:3px solid var(--pink);outline-offset:2px}
+.chip .mini{border:0;border-left:2px solid var(--line);background:transparent;color:var(--ink);min-height:38px;min-width:34px;font-weight:800}
+.spd{margin-left:auto;display:flex;gap:6px}.spd .btn{min-width:46px;padding:6px 8px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:8px max(2vw,12px) 14px}
+.board{position:relative;height:min(76vh,780px);min-height:420px;border:4px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 var(--line);background:#e7dcc4}
+.board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--yel);color:#1a1a2e;border:3px solid #1a1a2e;border-radius:12px;padding:6px 14px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .2s;max-width:90%;text-align:center;box-shadow:3px 3px 0 #1a1a2e}
+#toast.show{opacity:1}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}.zoom .btn{min-width:44px;padding:0;font-size:22px;background:#fff;color:#1a1a2e;border-color:#1a1a2e;box-shadow:3px 3px 0 #1a1a2e}
+.attr{position:absolute;left:10px;bottom:8px;font-size:12px;color:#3a3a4a;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:6px}
+.side{display:flex;flex-direction:column;gap:14px}
+.led{background:#0d0d0d;border:4px solid var(--line);border-radius:16px;padding:12px 14px;color:#ffb000;font:22px/1.05 VT323,monospace;box-shadow:6px 6px 0 var(--line);text-shadow:0 0 6px rgba(255,176,0,.55)}
+.led .row{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.led .hl{color:#ffe08a}.led .dim{color:#9a6a00}.led .now{background:#2a1c00}
+.led hr{border:0;border-top:2px dashed #5a3e00;margin:8px 0}
+.news{white-space:normal;min-height:3.2em;color:#ffcf4d}
+.card{background:var(--card);border:4px solid var(--line);border-radius:16px;padding:14px;box-shadow:6px 6px 0 var(--line)}
+.card h3{margin:0 0 6px;font:900 21px/1.1 "Fira Sans Condensed"}
+.card p{margin:6px 0;font-size:15px}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;margin-top:6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);vertical-align:-2px;margin-right:5px}
+.ibtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ibtns .btn{min-height:40px;padding:4px 12px;font-size:14px}.fld{display:block;font-size:13px;font-weight:700;color:var(--mut)}.fld input{display:block;width:100%;font:inherit;font-size:16px;font-weight:800;padding:7px 10px;margin-top:3px;border:3px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}.fl{margin:6px 0;padding-left:22px;font-size:14px}.fl li{margin:4px 0}.fl span{display:block;color:var(--mut);font-size:13px}
+.hint{font-size:13px!important;color:var(--mut)}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px}.stats b{text-align:right}
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(20,26,46,.55);padding:16px;z-index:10;overflow:auto}
+.modal.show{display:grid}
+.dlg{width:min(560px,100%);background:var(--card);border:4px solid var(--line);border-radius:22px;box-shadow:8px 8px 0 var(--line);overflow:hidden}
+.dlg .hd{background:var(--red);color:#fff;padding:10px 18px;font:900 18px "Fira Sans Condensed";border-bottom:4px solid var(--line);display:flex;justify-content:space-between}
+.dlg .bd{padding:16px 20px 20px}
+.dlg h2{font:900 clamp(30px,5vw,44px)/1.02 "Fira Sans Condensed";margin:2px 0 10px;text-wrap:balance}
+.dlg ul{padding-left:20px;margin:8px 0}.dlg li{margin:6px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.acts .btn{flex:1 1 200px;text-align:left}
+.acts small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.end{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none}
+.end.show{display:block}
+.endin{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(3vw,14px) 60px}
+.end h2{font:900 clamp(32px,5vw,52px)/1.03 "Fira Sans Condensed";margin:0 0 8px;text-wrap:balance}
+.end h3{font:900 28px/1.1 "Fira Sans Condensed";margin:34px 0 8px}
+.end canvas{width:100%;height:auto;display:block;border:4px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:4px 4px 0 var(--line)}
+.kpi b{display:block;font:900 30px/1 "Fira Sans Condensed"}.kpi span{font-size:14px;color:var(--mut)}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.namebox input{font:inherit;font-size:17px;padding:9px 12px;border:3px solid var(--line);border-radius:12px;min-height:44px;flex:1 1 220px;background:var(--card);color:var(--ink)}
+#saved{max-width:100%;margin-top:10px;display:none;border-radius:12px;border:3px solid var(--line)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.board{height:64vh;min-height:360px}.spd{margin-left:0}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}#toast{transition:none}}
+.bar{display:grid;grid-template-columns:96px 1fr 30px;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.bar i{display:block;height:10px;border-radius:6px;background:rgba(26,26,46,.12);overflow:hidden}.bar i b{display:block;height:100%;border-radius:6px}
+.bar em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:26px;color:var(--red);font-variant-numeric:tabular-nums}
+#coach{position:absolute;left:12px;top:12px;z-index:6;display:flex;gap:10px;max-width:min(360px,calc(100% - 24px));background:#fff6e4;color:#1a1a2e;border:3px solid #1a1a2e;border-radius:20px;padding:12px 14px;box-shadow:5px 5px 0 #1a1a2e;font-size:15px;line-height:1.4}
+#coach[hidden]{display:none}#coach .cav{flex:none;width:44px;height:44px;border-radius:50%;background:var(--red);border:3px solid #1a1a2e;display:grid;place-items:center;color:#fff;font:900 24px "Fira Sans Condensed",sans-serif}
+#coach .cname{font:800 12px "Fira Sans",sans-serif;color:#e30613;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}#coach .cbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#coach .cbtns .btn{padding:6px 12px;font-size:14px}
+#coach .wait{display:inline-block;margin-top:6px;font-weight:800;color:#1f5fd1}
+.pulse{animation:pulse 1.1s ease-in-out infinite;position:relative;z-index:5}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,79,163,.9)}50%{box-shadow:0 0 0 8px rgba(255,79,163,0)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;outline:3px solid #ff4fa3}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo"><b>M</b><div><h1>Metro ve štatlu</h1><small>Brno metro nikdy mít nebude. Tak si ho postav sám.</small></div></div>
+ <div class="pills">
+  <div class="pill"><span id="money">250</span><i>mega</i></div>
+  <div class="pill"><i>rok</i><span id="year">1995</span></div>
+  <div class="pill" id="clock">Po 06:00</div>
+  <div class="pill"><i>MHD</i><span id="split">0 %</span></div>
+  <div class="pill" title="Spokojenost Brňáků"><i>lidi</i><div class="meter"><span id="sat" style="background:#22a447;width:50%"></span></div></div>
+  <div class="pill" title="Hněv řidičů"><i>řidiči</i><div class="meter"><span id="anger"></span></div></div>
+ </div>
+</header>
+<div class="tools">
+ <button class="btn on" id="tBuild" aria-pressed="true">Stavět metro</button>
+ <button class="btn" id="tBull" aria-pressed="false">Bourat</button>
+ <button class="btn on" id="tFlow" aria-pressed="true">Kam lidi jezdí</button>
+ <button class="btn" id="tHelp" title="Spustit průvodce znovu">Průvodce</button>
+ <button class="btn" id="tSlime" aria-pressed="false">Slizovka</button>
+ <button class="btn on" id="tHeat" aria-pressed="true">Kde žijou lidi</button>
+ <span class="sep"></span>
+ <div class="chips" id="chips"></div>
+ <div class="spd" id="spd"><button class="btn" data-s="0" aria-label="Pauza">II</button><button class="btn on" data-s="1" aria-label="Normální rychlost">▶</button><button class="btn" data-s="2" aria-label="Dvojnásobná rychlost">▶▶</button><button class="btn" data-s="4" aria-label="Čtyřnásobná rychlost">▶▶▶</button></div>
+</div>
+<div class="main">
+ <div class="board"><canvas id="cv"></canvas><div id="toast"></div><div id="coach" hidden><div class="cav" aria-hidden="true"><b>M</b></div><div class="cbody"><div class="cname">Franta Šalinkař · průvodce</div><div id="ctxt"></div><div class="cbtns"><button class="btn" id="cSkip">Přeskočit průvodce</button><button class="btn on" id="cNext">Dál</button></div></div></div>
+  <div class="zoom"><button class="btn" id="zin" aria-label="Přiblížit">+</button><button class="btn" id="zout" aria-label="Oddálit">−</button></div>
+  <div class="attr">Mapa © OpenStreetMap contributors</div></div>
+ <div class="side">
+  <div class="led" id="led">NAČÍTÁM MAPU BRNA…</div>
+  <div class="card" id="info"></div>
+ </div>
+</div>
+<div class="modal" id="modal"><div class="dlg"><div class="hd"><span id="dtitle">Metro ve štatlu</span><span>Ⓜ</span></div><div class="bd" id="dbody"></div></div></div>
+<section class="end" id="end"><div class="endin" id="endin"></div></section>
+<script src="game.js"></script>
+</body>
+</html>
