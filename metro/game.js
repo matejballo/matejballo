@@ -76,7 +76,7 @@ leaf:'<path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15z"/><path d="M5 19l8-8"/>',
 map:'<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'};
 const ic=(n,c='')=>`<svg class="ic${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic)));
-const FRANTA=`<svg class="franta" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#1a1a2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+const pic=(n='beda',alt='Béďa')=>`<img class="franta fimg" src="assets/${n}.webp" alt="${alt}" draggable="false">`,FRANTA=pic(),FRANTA_SVG=`<svg class="franta" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#1a1a2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
 <path d="M12 121c2-22 20-31 48-31s46 9 48 31z" fill="#4a78c2"/>
 <path d="M46 91l14 19 14-19z" fill="#fff"/>
 <path d="M45 89l-8 18 17-3zM75 89l8 18-17-3z" fill="#6c97d8"/>
@@ -135,7 +135,7 @@ function newGame(){
  S={min:360,round:0,money:250,del:0,slots:2,stock:0,cap:8,spd:1500,boom:.8,limit:16,speed:1,run:false,netVer:0,sel:0,anger:0,roadPen:0,
   lines:LC.map(([l,c])=>({l,c,stops:[],loop:false,spent:0})),trains:[],st:[],removed:new Set(),grow:new Float32Array(G.nx*G.ny),
   res:Float32Array.from(G.res0),job:Float32Array.from(G.job0),cal:0,hold:0,hol:null,holY:-1,wxk:-1,wx:null,season:null,snews:'',acc:{t:0,sat:0,anger:0},gu:0,park:0,rpark:0,spent:0,adj:[],
-  trips:{m:0,c:0},bought:0,flow:new Float32Array(CTV.length*CTV.length),flowM:new Float32Array(CTV.length*CTV.length),selSt:-1,moving:-1,tripsAll:{m:0,c:0},rdel:0,hist:[],rm:0,rc:0,sat:50,rinc:0,covC:0,capR:new Float32Array(G.nx*G.ny),sites:SITES.map(x=>({...x,open:false,served:false}))};
+  trips:{m:0,c:0},bought:0,flow:new Float32Array(CTV.length*CTV.length),flowM:new Float32Array(CTV.length*CTV.length),selSt:-1,moving:-1,tripsAll:{m:0,c:0},rdel:0,hist:[],rm:0,rc:0,sat:50,rinc:0,covC:0,capR:new Float32Array(G.nx*G.ny),sites:SITES.map(x=>({...x,open:false,served:false})),flags:{},dil:0,subBonus:0,rgu:0};
 buildCum();renderChips();renderInfo();mapDirty=true;
 }
 let cumRes,cumJob,idxR,idxJ;
@@ -358,10 +358,46 @@ const LMD={
  stadion:()=>{const[x,y]=iso(0,0,0);ctx.fillStyle='#9aa3ad';ctx.beginPath();ctx.ellipse(x,y,30*LK,16*LK,0,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#62b34c';ctx.beginPath();ctx.ellipse(x,y+1*LK,19*LK,9.5*LK,0,0,6.283);ctx.fill();ctx.stroke();ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(x,y-8.5*LK);ctx.lineTo(x,y+10.5*LK);ctx.stroke();ctx.strokeStyle='#1a1a2e'},
  letiste:()=>{const[x,y]=iso(0,0,6);ctx.save();ctx.translate(x,y);ctx.rotate(-.45);ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,0,20*LK,3.6*LK,0,0,6.283);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-3*LK,0);ctx.lineTo(-9*LK,-15*LK);ctx.lineTo(-4*LK,-15*LK);ctx.lineTo(5*LK,0);ctx.lineTo(-4*LK,15*LK);ctx.lineTo(-9*LK,15*LK);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#e30613';ctx.beginPath();ctx.moveTo(-15*LK,0);ctx.lineTo(-20*LK,-7*LK);ctx.lineTo(-17*LK,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()},
  pivovar:()=>{ibox(0,0,18,12,10,'#bb573d');iroof(0,0,18,12,10,5,'#7a3326');icyl(8,-5,1.8,24,'#8e3d2a')}};
+/* sprity z assets/ (Gemini); když se nenačtou, kreslí se dominanty kódem */
+const SPR={},spr=n=>{let i=SPR[n];if(!i){i=SPR[n]=new Image();i.onload=()=>{mapDirty=true};i.src=`assets/${n}.webp`}return i.complete&&i.naturalWidth?i:null};
+const LMS={'Janáčkovo divadlo':'lm-divadlo','Mahenovo divadlo':'lm-mahen','Krematorium':'lm-krematorium'},
+ PS={tygr:'pub-tygr',pegas:'pub-pegas',stojaka:'pub-stojaka',panda:'pub-panda',neni:'pub-neni',muzy:'pub-muzy',fleda:'pub-fleda',bajk:'pub-bajk',tabule:'pub-ochutnavkova'},
+ KS={hrad:'lm-hrad',lod:'lm-prygl',kampus:'lm-kampus',letiste:'lm-letiste',stadion:'lm-stadion',vila:'lm-vila',hvezdarna:'lm-hvezdarna',pavilon:'lm-pavilon',az:'lm-az',pivovar:'lm-pivovar',spilberk:'lm-spilberk',divadlo:'lm-divadlo',
+  nadrazi:'lm-nadrazi',petrov:'lm-petrov',radnice:'lm-radnice',orloj:'lm-orloj',rondo:'lm-rondo',arena:'lm-arena',funk:'lm-funk',muzeum:'lm-muzeum',domek:'lm-domek',mamut:'lm-mamut',kostnice:'lm-kostnice',divadlo2:'lm-divadlo2',
+  ufo:'lm-ufo',orlojxxl:'lm-orlojxxl',hantec:'lm-hantec',musle:'lm-musle',vytah:'lm-vytah',nadrazi2:'lm-nadrazi2'},
+ // šířka spritu v jednotkách LK
+ SW={'lm-spilberk':62,'lm-nadrazi':58,'lm-nadrazi2':58,'lm-stadion':58,'lm-letiste':58,'lm-arena':52,'lm-hrad':52,'lm-kampus':52,'lm-rondo':46,'lm-pavilon':44,'lm-petrov':44,'lm-prygl':42,'lm-radnice':36,'lm-vila':38,
+  'lm-divadlo':38,'lm-mahen':38,'lm-krematorium':38,'lm-musle':38,'lm-muzeum':36,'lm-fakulta-muni':36,'lm-fakulta-vut':36,'lm-fakulta':36,'lm-mamut':34,'lm-ufo':34,'lm-funk':30,'lm-domek':32,'lm-divadlo2':32,'lm-hantec':32,
+  'lm-vytah':34,'lm-hvezdarna':32,'lm-pivovar':32,'lm-kostnice':28,'lm-orlojxxl':30,'lm-az':26,'lm-orloj':20};
+function lmSprite(l){if(l.spr===undefined){let n=LMS[l.n];if(!n)n=l.k==='hospoda'?(PS[l.p]||'pub-'+(1+[...l.n].reduce((a,c)=>a+c.charCodeAt(0),0)%3)):l.k==='fakulta'?(l.c===MU?'lm-fakulta-muni':l.c===VU?'lm-fakulta-vut':'lm-fakulta'):KS[l.k]||'';l.spr=n}return l.spr?spr(l.spr):null}
+function drawSprite(im,x,y,w){const h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x-w/2,y+w*.25-h,w,h);return w*.25}
+/* ---------- růst čtvrtí: kolem stanic přibývají domy, na bulvárech stromy ---------- */
+const HS={k:'',list:[],tk:'',trees:[]};
+const hrand=(a,b)=>{let h=Math.imul(a,73856093)^Math.imul(b+1,19349663);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+function growthBuild(force){const con=S.st.filter(s=>!s.dead&&S.adj[s.i]&&S.adj[s.i].length),key=S.round+'|'+con.map(s=>s.i).join(',');if(!force&&key===HS.k)return;HS.k=key;const out=[];
+ for(let i=0;i<S.res.length&&out.length<700;i++){const d0=G.res0[i]+G.job0[i],gain=S.res[i]+S.job[i]-d0;if(gain<110)continue;const[x,y]=cellXY(i);if(!con.some(s=>Math.hypot(s.x-x,s.y-y)<=R_CATCH+150))continue;
+  const n=Math.min(2,Math.floor(gain/130)),js=S.job[i]/Math.max(1,S.res[i]+S.job[i]);
+  for(let k=0;k<n;k++){const r=hrand(i,k),hx=x+(hrand(i,k+7)-.5)*200,hy=y+(hrand(i,k+13)-.5)*200;
+   if(LM.some(l=>lmOn(l)&&Math.abs(l.x-hx)<170&&Math.abs(l.y-hy)<170)||S.st.some(s=>!s.dead&&Math.hypot(s.x-hx,s.y-hy)<130))continue;
+   const t=r<.04?'dum-skola':r<.06?'dum-kostel':js>.62?(r<.65?'dum-novostavba':'dum-tovarna'):d0>900?(r<.6?'dum-cinzak':'dum-novostavba'):d0>250?(r<.45?'dum-panelak':r<.75?'dum-novostavba':'dum-cinzak'):(r<.7?'dum-rodinny':'dum-novostavba');
+   out.push({x:hx,y:hy,t,s:.85+hrand(i,k+21)*.3})}}
+ HS.list=out.sort((a,b)=>a.y-b.y)}
+function treesBuild(){const key=[...S.removed].join(',');if(key===HS.tk)return;HS.tk=key;const out=[];
+ for(const i of S.removed){const st=STREETS[i];if(!st)continue;for(const p of st.ps){let acc=80;for(let k=1;k<p.length;k++){const[ax,ay]=p[k-1],[bx,by]=p[k],L=Math.hypot(bx-ax,by-ay);while(acc<L){const f=acc/L;out.push({x:ax+(bx-ax)*f,y:ay+(by-ay)*f});acc+=130}acc-=L}}}
+ HS.trees=out.sort((a,b)=>a.y-b.y)}
+/* vlak shora: bílý sprite obarvený barvou linky (cache podle barvy) */
+const TRC={};function trainSpr(c){if(TRC[c])return TRC[c];const im=spr('vlak');if(!im)return null;const w=200,h=44,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
+ g.drawImage(im,0,0,w,h);g.globalCompositeOperation='multiply';g.fillStyle=c;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';g.drawImage(im,0,0,w,h);return TRC[c]=cv}
+function drawGrowth(){if(!S||scale<.085)return;growthBuild();treesBuild();const base=Math.max(1,Math.min(2.2,scale/.075));ctx.save();ctx.globalAlpha=Math.min(1,(scale-.085)/.03);
+ const tr=spr('strom');if(tr)for(const t of HS.trees){const[x,y]=w2s(t.x,t.y);if(x<-40||y<-40||x>W+40||y>H+40)continue;drawSprite(tr,x,y,22*base)}
+ ctx.globalAlpha*=.88;for(const h of HS.list){const im=spr(h.t);if(!im)continue;const[x,y]=w2s(h.x,h.y);if(x<-60||y<-90||x>W+60||y>H+40)continue;drawSprite(im,x,y,(h.t==='dum-rodinny'?15:17)*base*h.s)}
+ ctx.restore()}
 function drawLandmarks(){if(scale<.07)return;const a=Math.min(1,(scale-.07)/.025),base=Math.max(1.1,Math.min(2.3,scale/.07)),labs=[];ctx.save();ctx.lineJoin='round';
  for(const l of LM){if(scale<l.ms||!lmOn(l))continue;const[x,y]=w2s(l.x,l.y);if(x<-120||y<-160||x>W+120||y>H+60)continue;LK=base*l.sz;LX=x;LY=y;ctx.lineWidth=1.6;ctx.strokeStyle='#1a1a2e';ctx.globalAlpha=a*Math.min(1,.25+(scale-l.ms)/.02);
-  ctx.fillStyle='rgba(26,26,46,.18)';ctx.beginPath();ctx.ellipse(x+4*LK,y+3*LK,20*LK,8*LK,0,0,6.283);ctx.fill();LMD[l.k](l);
-  if(scale>=Math.max(.085,l.sz<1?l.ms+.035:0))labs.push([l,x,y+(l.sz<1?12:16)*LK])}
+  const im=lmSprite(l);let dy=(l.sz<1?12:16)*LK;
+  if(im){const bob=l.k==='ufo'?Math.sin(performance.now()/600)*3*LK:l.k==='lod'?Math.sin(performance.now()/500)*LK:0;dy=Math.max(dy,drawSprite(im,x,y+bob,(SW[l.spr]||(l.k==='hospoda'?30:36))*LK)+9)}
+  else{ctx.fillStyle='rgba(26,26,46,.18)';ctx.beginPath();ctx.ellipse(x+4*LK,y+3*LK,20*LK,8*LK,0,0,6.283);ctx.fill();LMD[l.k](l)}
+  if(scale>=Math.max(.085,l.sz<1?l.ms+.035:0))labs.push([l,x,y+dy])}
  ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';const box=[];
  for(const[l,x,y]of labs.sort((p,q)=>q[0].sz-p[0].sz)){const sm=l.sz<1;ctx.font=`800 ${sm?11:13}px "Fira Sans Condensed",sans-serif`;const w=ctx.measureText(l.n).width+6,r=[x-w/2,y-8,w,16];
   if(box.some(b=>r[0]<b[0]+b[2]&&b[0]<r[0]+r[2]&&r[1]<b[1]+b[3]&&b[1]<r[1]+r[3]))continue;box.push(r);
@@ -375,7 +411,7 @@ function offFor(k){return(k%2?1:-1)*Math.ceil(k/2)*4}
 function nextIdx(Ln,i,d){const n=Ln.stops.length;if(Ln.loop)return(i+d+n)%n;let j=i+d;if(j<0||j>=n)j=i-d;return j}
 function draw(){
  if(mapDirty)renderMap();
- ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(mapCv,0,0);ctx.setTransform(DPR,0,0,DPR,0,0);drawLandmarks();drawCrowds();
+ ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(mapCv,0,0);ctx.setTransform(DPR,0,0,DPR,0,0);drawGrowth();drawLandmarks();drawCrowds();
  const na=nightA();if(na>0){ctx.fillStyle=`rgba(14,22,60,${na})`;ctx.fillRect(0,0,W,H)}
  const pS=S.st.map(s=>w2s(s.x,s.y));
  // spádové oblasti
@@ -401,13 +437,15 @@ function draw(){
  // vlaky
  S.trains.forEach(tr=>{const Ln=tr.line;if(Ln.stops.length<2)return;const k=S.lines.indexOf(Ln),a=pS[Ln.stops[tr.i]],b=pS[Ln.stops[nextIdx(Ln,tr.i,tr.dir)]];const t=tr.dwell>0?0:tr.prog;
   const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,o=offFor(k);const x=a[0]+dx*t-dy/l*o,y=a[1]+dy*t+dx/l*o;ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));
-  ctx.fillStyle='#1a1a2e';rr(-12,-6,24,12,5);ctx.fillStyle=Ln.c;rr(-10,-4,20,8,3);ctx.fillStyle='#fff';const f=Math.min(1,tr.pax.length/S.cap);ctx.fillRect(-8,-1.5,16*f,3);ctx.restore()});
+  const f=Math.min(1,tr.pax.length/S.cap),tv=trainSpr(Ln.c);
+  if(tv){ctx.fillStyle='#1a1a2e';rr(-24,-6.5,48,13,6);ctx.drawImage(tv,-22.5,-5,45,10);ctx.fillStyle='rgba(26,26,46,.7)';ctx.fillRect(-11,-1.4,22,2.8);ctx.fillStyle='#fff';ctx.fillRect(-11,-1.4,22*f,2.8)}
+  else{ctx.fillStyle='#1a1a2e';rr(-12,-6,24,12,5);ctx.fillStyle=Ln.c;rr(-10,-4,20,8,3);ctx.fillStyle='#fff';ctx.fillRect(-8,-1.5,16*f,3)}ctx.restore()});
  // popisky
  ctx.font='800 13px "Fira Sans Condensed",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
  S.st.forEach((s,i)=>{if(s.dead)return;const[x,y]=pS[i];tagPlain(s.name,x+12,y+16)});
  const bsg=tool==='bull'&&hover.mx!=null&&!pan&&hover.st<0?hitSeg([hover.mx,hover.my]):null;
  if(bsg){const Ln=S.lines[bsg.k],n=Ln.stops.length,a=S.st[Ln.stops[bsg.j]],b=S.st[Ln.stops[(bsg.j+1)%n]],A=w2s(a.x,a.y),B=w2s(b.x,b.y);ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(227,6,19,.35)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();ctx.setLineDash([8,7]);ctx.strokeStyle='#e30613';ctx.lineWidth=4;ctx.stroke();ctx.restore();tag(`Upravit úsek ${a.name} – ${b.name} (linka ${Ln.l})`,hover.mx,hover.my-24,'#e30613')}
- else if(tool==='bull'&&hover.street>=0){const s=STREETS[hover.street];tag(`Zbourat ${s.n}? +${[0,40,25,15][s.c]} mega, řidiči se naštvou`,hover.mx,hover.my-24,'#e30613')}
+ else if(tool==='bull'&&hover.street>=0){const b=bullInfo(hover.street),s=b.s;tag(s.c===0?`${s.n}: dálnici nezbouráš`:b.ok?`Zbourat ${s.n}? +${b.gain} mega, hněv řidičů +${b.ang} %`:`${s.n}: řidiči mají ${Math.round(S.anger)} % hněvu, teď to magistrát nepovolí`,hover.mx,hover.my-24,'#e30613')}
  if(tool==='build'&&hover.st<0&&!drag&&hover.mx!=null&&!pan){ctx.strokeStyle='rgba(26,26,46,.45)';ctx.setLineDash([4,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hover.mx,hover.my,R_CATCH*scale,0,6.283);ctx.stroke();ctx.setLineDash([])}
  if(tool==='build'&&hover.st<0&&!drag&&!pan&&S.moving<0&&S.selSt<0&&hover.mx!=null){const sg=hitSeg([hover.mx,hover.my]);if(sg){const Ln=S.lines[sg.k];ctx.fillStyle='#fff';ctx.strokeStyle=Ln.c;ctx.lineWidth=3;ctx.beginPath();ctx.arc(hover.mx,hover.my,7,0,6.283);ctx.fill();ctx.stroke();tag(`Klikni = nová stanice na lince ${Ln.l} · zrušit úsek: Bourat (B)`,hover.mx,hover.my-22,'#1a1a2e')}}
  if(tool==='build'&&hover.mx!=null&&!pan&&hover.st<0&&!S.rewire){const segH=!drag&&S.moving<0&&S.selSt<0&&hitSeg([hover.mx,hover.my]);
@@ -420,12 +458,15 @@ function draw(){
  // počasí
  const w=curW();if(w.k==='dest'||w.k==='bourka'||w.k==='snih')rain(w.k==='snih');seasonFx();
 }
+const SITESPR={'Univerzitní kampus':'site-kampus','Galerie Vaňkovka':'site-vankovka','CEITEC a Technologický park':'site-ceitec','Nová Zbrojovka':'site-zbrojovka','Trnitá a nové nádraží':'site-trnita','Špitálka':'site-spitalka','Kosmodrom Tuřany':'site-kosmodrom','Nové hlavní nádraží':'site-nadrazi'};
+function siteSprite(st,x,y,r,up){const n=SITESPR[st.n];if(!n)return false;if(!up&&LM.some(l=>lmOn(l)&&Math.hypot(l.x-st.x,l.y-st.y)<300))return false;const im=spr(n);if(!im)return false;
+ ctx.save();ctx.globalAlpha=up?.55:1;drawSprite(im,x,y,Math.max(46,Math.min(170,r*1.15)));ctx.restore();return true}
 function drawSites(){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  for(const st of S.sites){const up=!st.open&&st.yr<=S.round+2,[x,y]=w2s(st.x,st.y),r=SITE_R*scale;if(!up&&!st.open)continue;if(x<-r-80||x>W+r+80||y<-r-40||y>H+r+40)continue;
   if(up){const now=st.yr===S.round+1,ok=served(st.x,st.y);ctx.setLineDash([10,7]);ctx.lineWidth=3;ctx.strokeStyle=ok?'#22a447':now?'#ff4fa3':'#ffb800';ctx.fillStyle=ok?'rgba(34,164,71,.08)':'rgba(255,210,63,.12)';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.stroke();ctx.setLineDash([]);
-   const[c0,c1]=[x-r*.35,y-r*.1];ctx.strokeStyle='#ffb800';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(c0,c1+14);ctx.lineTo(c0,c1-18);ctx.lineTo(c0+22,c1-18);ctx.moveTo(c0-8,c1-18);ctx.lineTo(c0,c1-18);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='#1a1a2e';ctx.beginPath();ctx.moveTo(c0+18,c1-18);ctx.lineTo(c0+18,c1-6);ctx.stroke();
+   if(!siteSprite(st,x,y,r,true)){const[c0,c1]=[x-r*.35,y-r*.1];ctx.strokeStyle='#ffb800';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(c0,c1+14);ctx.lineTo(c0,c1-18);ctx.lineTo(c0+22,c1-18);ctx.moveTo(c0-8,c1-18);ctx.lineTo(c0,c1-18);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='#1a1a2e';ctx.beginPath();ctx.moveTo(c0+18,c1-18);ctx.lineTo(c0+18,c1-6);ctx.stroke()}
    tag(`${st.n} · ${YEARS[st.yr]}${ok?' · metro je tam':''}`,x,y-r-6,ok?'#22a447':'#c2410c')}
-  else{ctx.lineWidth=2;ctx.strokeStyle=st.served?'rgba(34,164,71,.5)':'rgba(120,120,140,.45)';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.stroke();if(scale>.05){ctx.font='800 12px "Fira Sans Condensed"';tagPlain(st.n,x,y-r+12)}}}
+  else{ctx.lineWidth=2;ctx.strokeStyle=st.served?'rgba(34,164,71,.5)':'rgba(120,120,140,.45)';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.stroke();siteSprite(st,x,y,r,false);if(scale>.05){ctx.font='800 12px "Fira Sans Condensed"';tagPlain(st.n,x,y-r+12)}}}
  ctx.restore()}
 function drawSlime(){const st=slimeStrong();if(!st.length)return;const mx=Math.max(...SL.E.map(e=>e.D));ctx.save();ctx.lineCap='round';
  st.forEach(e=>{const a=w2s(SL.nodes[e.a].x,SL.nodes[e.a].y),b=w2s(SL.nodes[e.b].x,SL.nodes[e.b].y),v=e.D/mx;ctx.strokeStyle=`rgba(230,170,0,${.25+v*.45})`;ctx.lineWidth=4+v*14;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()});ctx.restore()}
@@ -531,7 +572,7 @@ function undo(){const t=UNDO.pop();renderUndo();if(!t||!S){toast('Není co vrát
  S.selSt=-1;S.moving=-1;S.rewire=null;rebuild();toast(`Vráceno zpět.${UNDO.length?` Ještě ${UNDO.length}× můžeš.`:''}`,'undo')}
 /* BÉĎA: hází hlášky v bublině */
 let bedaT=0,bedaNext=12000,bedaI=0;
-function beda(t,ms=9000){const b=$('#beda');$('#btxt').innerHTML=t;b.hidden=false;b.classList.remove('out');void b.offsetWidth;b.classList.add('in');clearTimeout(b._t);b._t=setTimeout(bedaHide,ms)}
+function beda(t,ms=9000,who='beda',force=false,mood=''){if(!force&&typeof RX!=='undefined'&&performance.now()<(RX.lock||0))return;const b=$('#beda'),p=who!=='beda'&&typeof PEOPLE!=='undefined'&&PEOPLE[who];$('#beda .bav').innerHTML=p?(p.img?pic(p.img,p.n):`<span class="wav" style="background:${p.c}">${ic(p.i)}</span>`):pic(mood?'beda-'+mood:'beda');$('#beda .bname').textContent=p?`${p.n} hlásí`:'Béďa hlásí';$('#btxt').innerHTML=t;b.hidden=false;b.classList.remove('out');void b.offsetWidth;b.classList.add('in');clearTimeout(b._t);b._t=setTimeout(bedaHide,ms)}
 function bedaHide(){const b=$('#beda');b.classList.remove('in');b.classList.add('out');setTimeout(()=>{if(b.classList.contains('out'))b.hidden=true},350)}
 function bedaTick(){if(!S||!S.run||!S.speed||modalOpen()||!$('#coach').hidden||!$('#beda').hidden)return;const now=performance.now();if(now<bedaNext)return;bedaNext=now+26000+Math.random()*12000;
  const over=S.lines.map((Ln,k)=>[Ln,k]).filter(([Ln])=>Ln.stops.length>1).map(([Ln])=>{const tr=S.trains.filter(t=>t.line===Ln),pax=tr.reduce((a,t)=>a+t.pax.length,0);return[Ln,tr.length?pax/(tr.length*S.cap):0]}).find(x=>x[1]>.85);
@@ -554,8 +595,9 @@ function askSeg(k,j){const Ln=S.lines[k],n=Ln.stops.length,a=Ln.stops[j],b=Ln.st
 function askDelLine(k){const Ln=S.lines[k];if(!Ln.stops.length)return;const n=S.trains.filter(t=>t.line===Ln).length;
  ask('Zrušit linku?',`<h2>Opravdu chceš zrušit linku ${Ln.l}?</h2><p>Zmizí ${Ln.stops.length-1} ${(u=>u===1?'úsek':u<5?'úseky':'úseků')(Ln.stops.length-1)} tunelu, stanice zůstanou. Vlaky (${n}) odjedou do depa${n>1?', koupené ti zůstanou':''}.</p><p>Vrátí se ti jen ${Math.round(Ln.spent*.4)} mega ze ${Math.round(Ln.spent)} investovaných.</p>`,'Zrušit linku',`+${Math.round(Ln.spent*.4)} mega`,()=>delLine(k))}
 function askShorten(k,i){const Ln=S.lines[k];ask('Zkrátit linku?',`<h2>Zkrátit linku ${Ln.l} o stanici ${esc(S.st[i].name)}?</h2><p>Poslední úsek tunelu zmizí a vrátí se ti 40 % jeho ceny. Stanice zůstane stát.</p>`,'Zkrátit linku','',()=>shorten(k,i))}
-function askBulldoze(i){const st=STREETS[i];if(st.c===0){bulldoze(i);return}
- ask('Zbourat silnici?',`<h2>Opravdu chceš zbourat ${esc(st.n)}?</h2><p>Místo silnice vznikne bulvár se stromy a domy, dostaneš +${[0,40,25,15][st.c]} mega za pozemky. Řidiči se naštvou a zpátky to nepůjde.</p>`,'Zbourat silnici',`+${[0,40,25,15][st.c]} mega`,()=>bulldoze(i))}
+function bullInfo(i){const s=STREETS[i],near=S.st.some(t=>!t.dead&&S.adj[t.i]&&S.adj[t.i].length&&streetDist(s,t.x,t.y)<700),gain=[0,40,25,15][s.c],ang=near?[0,20,12,7][s.c]:[0,30,18,10][s.c]+15;return{s,near,gain,ang,ok:S.anger+ang<=100}}
+function askBulldoze(i){const st=STREETS[i];if(st.c===0){bulldoze(i);return}const b=bullInfo(i);if(!b.ok){bulldoze(i);return}
+ ask('Zbourat silnici?',`<h2>Opravdu chceš zbourat ${esc(st.n)}?</h2><p>Místo silnice vznikne bulvár se stromy a domy, dostaneš +${b.gain} mega za pozemky. Zpátky to nepůjde.</p><p>Hněv řidičů: <b>${Math.round(S.anger)} % → ${Math.round(S.anger+b.ang)} %</b>${b.near?' (u metra se zlobí míň)':'. Se stanicí metra poblíž by se zlobili míň.'}</p>`,'Zbourat silnici',`+${b.gain} mega`,()=>bulldoze(i))}
 function demolish(i){const s=S.st[i];if(s.dead)return;let joined=false;
  S.lines.forEach(Ln=>{const idx=Ln.stops.indexOf(i);if(idx<0)return;if(idx>0&&idx<Ln.stops.length-1)joined=true;Ln.stops.splice(idx,1);if(Ln.loop&&Ln.stops.length<3)Ln.loop=false;
   if(Ln.stops.length<2){S.trains=S.trains.filter(t=>{if(t.line!==Ln)return true;if(t.extra)S.stock++;return false});Ln.stops=[];Ln.loop=false;Ln.spent=0;return}
@@ -572,10 +614,10 @@ function shorten(k,i){const Ln=S.lines[k],n=Ln.stops.length;if(n<=2){delLine(k);
  Ln.spent=Math.max(0,Ln.spent-ref/.4);S.money+=ref;rebuild();toast(`Linka ${Ln.l} zkrácena, vráceno ${ref} mega.`)}
 function delLine(k){const Ln=S.lines[k],ref=Math.round(Ln.spent*.4);S.trains=S.trains.filter(t=>{if(t.line!==Ln)return true;if(t.extra)S.stock++;return false});Ln.stops=[];Ln.loop=false;Ln.spent=0;S.money+=ref;rebuild();toast(`Linka zrušena, vráceno ${ref} mega.`)}
 function bulldoze(i){const s=STREETS[i];if(s.c===0){toast('Dálnici nezbouráš. To by Praha nedovolila.');return}
- const near=S.st.some(t=>!t.dead&&S.adj[t.i]&&S.adj[t.i].length&&streetDist(s,t.x,t.y)<700),gain=[0,40,25,15][s.c],ang=near?[0,20,12,7][s.c]:[0,30,18,10][s.c]+15;S.removed.add(i);S.money+=gain;S.anger=Math.min(100,S.anger+ang);S.roadPen=Math.min(.35,S.roadPen+[0,.05,.03,.015][s.c]);
+ const{near,gain,ang,ok}=bullInfo(i);if(!ok){toast(`Řidiči mají ${Math.round(S.anger)} % hněvu, tohle by byla petice. Magistrát bourání teď nepovolí. Počkej, až vychladnou, s metrem to jde rychleji.`,'car');return}S.removed.add(i);S.money+=gain;S.anger=Math.min(100,S.anger+ang);S.roadPen=Math.min(.35,S.roadPen+[0,.05,.03,.015][s.c]);
  for(let gi=0;gi<S.grow.length;gi++){const[x,y]=cellXY(gi);if(Math.abs(x-(s.bb[0]+s.bb[2])/2)>(s.bb[2]-s.bb[0])/2+400||Math.abs(y-(s.bb[1]+s.bb[3])/2)>(s.bb[3]-s.bb[1])/2+400)continue;if(streetDist(s,x,y)<380)S.grow[gi]=1}
  mapDirty=true;toast(near?`${s.n}: místo silnice bulvár a domy. +${gain} mega, lidi mají metro za rohem.`:`${s.n}: bulvár bez metra? Řidiči: „A čím mám jako jezdit?“ Hněv +${ang}. Dej sem stanici.`);
- if(S.anger>=100){S.money=Math.max(0,S.money-60);S.anger=55;toast('Petice řidičů! Magistrát ti strhl 60 mega.')}renderInfo()}
+ renderInfo()}
 
 /* ---------- kalendář ---------- */
 function calNow(){const f=Math.min(4.99999,S.cal*5),yi=Math.floor(f),doy=S.hold>0&&S.hol?S.hol.doy:(f-yi)*365;let m=11;while(MD[m]>doy)m--;return{y:YEARS[S.round]+yi,yi,m,dm:Math.floor(doy-MD[m])+1,doy,s:SEAS(m)}}
@@ -632,6 +674,7 @@ function arrive(tr){
 function fare(){return(.8+S.sat/100)/TS}
 function subsidy(){return Math.round(40+S.sat*.8)}
 function satTick(dt){const sh=S.rm+S.rc>5?S.rm/(S.rm+S.rc):0,over=S.st.filter(t=>!t.dead&&t.wait.length>lim(t)).length,con=S.st.some(t=>!t.dead&&S.adj[t.i]&&S.adj[t.i].length);
+ S.anger=Math.max(0,S.anger-dt*(.25+sh)); // řidiči časem vychladnou, rychleji když mají metro
  const tg=con?Math.max(0,Math.min(100,30+sh*220+S.covC*.35-over*12-S.anger*.12)):35;S.sat+=(tg-S.sat)*Math.min(1,dt/12);S.acc.t+=dt;S.acc.sat+=S.sat*dt;S.acc.anger+=S.anger*dt}
 function lim(s){return S.limit+10*Math.max(0,(s.nl||1)-1)}
 function split(t){const a=t.m+t.c;return a?Math.round(t.m/a*100):0}
@@ -640,20 +683,115 @@ function coverage(){let tot=0,cov=0;const con=S.st.filter(s=>S.adj[s.i].length);
 /* ---------- kola ---------- */
 function dlg(title,html,btns){$('#modal .dlg').classList.remove('wide');$('#dtitle').textContent=title;$('#dbody').innerHTML=html+`<div class="acts">${btns.map((b,i)=>`<button class="btn act${b.k?' '+b.k:''}" data-i="${i}">${b.i?`<span class="ib">${ic(b.i)}</span>`:''}<span class="tx">${esc(b.t)}${b.d?`<small>${esc(b.d)}</small>`:''}</span></button>`).join('')}</div>`;
  $('#modal').classList.add('show');$('#dbody').querySelectorAll('.acts .btn').forEach(el=>el.onclick=()=>{$('#modal').classList.remove('show');btns[+el.dataset.i].f()});$('#dbody .acts .btn').focus()}
+/* ---------- PŘÍBĚH: kapitoly, mise, dilemata, noviny ---------- */
+const PEOPLE={beda:{n:'Béďa',c:'#8fd3ff',i:'smile',img:'beda'},lojza:{n:'Lojza ve Felicii',c:'#8fd3ff',i:'car',img:'lojza'},marcela:{n:'paní Marcela z Líšně',c:'#ffd6ea',i:'people',img:'marcela'},
+ primator:{n:'primátor Kňourek',c:'#ffd84d',i:'flag',img:'primator'},ministr:{n:'ministr Vltavský z Prahy',c:'#cfd8e3',i:'coin',img:'ministr'},sef:{n:'majitel nákupáku',c:'#ffe08a',i:'coin',img:'sef'},ajtak:{n:'ajťáci z CEITECu',c:'#b8f2e6',i:'bolt',img:'ajtaci'}};
+const sfx={money:v=>{S.money=Math.max(0,S.money+v)},sat:v=>{S.sat=Math.max(0,Math.min(100,S.sat+v))},anger:v=>{S.anger=Math.max(0,Math.min(100,S.anger+v))},sub:v=>{S.subBonus=(S.subBonus||0)+v}};
+const siteBy=n=>S.sites.find(x=>x.n===n),siteBoost=(n,f)=>{const st=siteBy(n);if(st){st.res*=f;st.job*=f}};
+const linesAt=i=>usedLines().filter(L=>L.stops.includes(i)).length;
+const nearSite=(n,cond)=>{const st=siteBy(n);return!!st&&S.st.some(t=>!t.dead&&S.adj[t.i]&&S.adj[t.i].length&&Math.hypot(t.x-st.x,t.y-st.y)<=R_CATCH&&(!cond||cond(t)))};
+const siteGoal=n=>({t:`Metro u: ${n}`,ok:()=>nearSite(n)});
+const CH=[
+ {t:'Krtek pod Štatlem',intro:'Rok 1995. Praha říká, že Brno metro nikdy mít nebude. Tak jim ukaž, že jo. Postav první pořádnou linku a dostaň metro do Bohunic, kde roste nový Univerzitní kampus.',
+  goals:[{t:'Linka aspoň se 4 stanicemi',ok:()=>usedLines().some(L=>L.stops.length>=4)},siteGoal('Univerzitní kampus')],
+  dil:{who:'ministr',q:'„Dáme vám 100 mega, když se linka A bude jmenovat Pražská.“',a:[{t:'Beru, peníze jsou peníze',d:'+100 mega, spokojenost Brňáků −10',i:'coin',f:()=>{sfx.money(100);sfx.sat(-10);S.flags.praha=1;beda('Pražská linka v Brně. Týden s tebou nemluvím.',8000)}},{t:'Nikdy!',d:'Spokojenost Brňáků +10',i:'shield',f:()=>{sfx.sat(10);beda('Takovýho metraře jsem chtěl!',7000)}}]},
+  news:['Brňáci poprvé pod zemí. Studenti stihnou přednášku i po pivu.','Metro jezdí prázdné. Jediný pasažér je krtek.']},
+ {t:'Nákupák z ruiny',intro:'Ze staré strojírny u nádraží roste Galerie Vaňkovka. Tisíce lidí tam budou chtít nakupovat a pracovat. Dostaň tam metro, než otevřou.',
+  goals:[siteGoal('Galerie Vaňkovka')],
+  dil:{who:'sef',q:'„Zaplatím vám stanici, když se bude jmenovat Vaňkovka Shopping Experience Station.“',a:[{t:'Beru',d:'+40 mega, stanice u Vaňkovky dostane to jméno',i:'coin',f:()=>{sfx.money(40);S.flags.vank=1;beda('Vaňkovka Shopping Experience Station. To bude znít v hlášení…',8000)}},{t:'Ani omylem',d:'Spokojenost Brňáků +5',i:'shield',f:()=>sfx.sat(5)}]},
+  news:['Z vlaku rovnou do obchodu. Lidi utrácí, parkoviště zeje prázdnotou.','U Vaňkovky stojí kolona až na Zvonařku.']},
+ {t:'Mrakodrap u Svratky',intro:'U Svratky roste AZ Tower, nejvyšší budova v zemi, a kolem ní kanceláře Spielberku. Napoj je a ať metrem jezdí aspoň pětina cest.',
+  goals:[siteGoal('Spielberk a AZ Tower'),{t:'Metrem jezdí aspoň 20 % cest',ok:()=>split(S.trips)>=20}],
+  dil:{who:'primator',q:'„Mám takovou malou prosbu. Chatu v Bystrci. Kdyby tam náhodou vedla linka…“',a:[{t:'Pro vás cokoliv',d:'+60 mega, hněv řidičů +10',i:'coin',f:()=>{sfx.money(60);sfx.anger(10);S.flags.chata=1;beda('Stanice u primátorovy chaty. Srnky budou mít radost.',7000)}},{t:'To teda ne',d:'Dotace na konci pětiletky −30 mega',i:'shield',f:()=>{sfx.sub(-30);beda('Primátor se urazil. Ale máš páteř, to se cení.',7000)}}]},
+  news:['Nejvyšší budova v zemi má metro u vchodu.','AZ Tower: výtah jede rychleji než doprava k němu.']},
+ {t:'Ajťáci v Králově Poli',intro:'V Králově Poli vyrůstá CEITEC a Technologický park. Vědci a ajťáci chtějí jezdit metrem. Napoj je a postav aspoň tři přestupní stanice.',
+  goals:[siteGoal('CEITEC a Technologický park'),{t:'Aspoň 3 přestupní stanice',ok:()=>S.st.filter(s=>!s.dead&&linesAt(s.i)>=2).length>=3}],
+  dil:{who:'ajtak',q:'Ajťáci chtějí v tunelech wi-fi. Béďa chce hlášení v hantecu. Na obojí peníze nejsou.',a:[{t:'Wi-fi',d:'Vlaky jezdí o 10 % rychleji (vědci všechno optimalizují)',i:'bolt',f:()=>{S.spd*=1.1}},{t:'Hantec',d:'Spokojenost +15 a hlášení v hantecu',i:'smile',f:()=>{sfx.sat(15);S.flags.hantec=1;beda('„Příští zastávka Štatl, vystupovat vlevo, pozor na hokny.“ Krása.',8000)}}]},
+  news:['V Brně jezdí metro chytřejší než pražský magistrát.','Vědci vynalezli teleport. Stejně ho nikdo nepoužívá, všichni stojí v koloně.']},
+ {t:'Kometa a referendum',intro:'Ze Zbrojovky bude nová čtvrť a Kometa jde po titulu. Napoj Zbrojovku a hlídej, ať se na stanicích nikdo nemačká.',
+  goals:[siteGoal('Nová Zbrojovka'),{t:'Na přeplněných stanicích to vzdá nejvýš 30 lidí',ok:()=>(S.rgu||0)<=30}],
+  dil:{who:'marcela',q:'Referendum o nádraží: má zůstat v centru, nebo se přesunout na Trnitou?',a:[{t:'Ať zůstane',d:'+50 mega, Trnitá poroste pomaleji',i:'home',f:()=>{sfx.money(50);siteBoost('Trnitá a nové nádraží',.7)}},{t:'Přesunout',d:'−40 mega, Trnitá vyroste o polovinu víc',i:'move',f:()=>{sfx.money(-40);siteBoost('Trnitá a nové nádraží',1.5)}}]},
+  news:['Kometa mistrem! Fanoušci dojeli metrem, policie se nudila.','Oslavy titulu skončily v koloně na Křenové.']},
+ {t:'Velká Trnitá',intro:'Dvě nové čtvrti najednou: Trnitá u nového nádraží a Špitálka místo teplárny. Napoj obě.',
+  goals:[siteGoal('Trnitá a nové nádraží'),siteGoal('Špitálka')],
+  dil:{who:'ministr',q:'„Musíte ušetřit. Co obětujete?“',a:[{t:'Kratší soupravy',d:'Kapacita vlaků −2',i:'minus',f:()=>{S.cap=Math.max(4,S.cap-2)}},{t:'Dražší jízdenka',d:'Spokojenost Brňáků −15',i:'coin',f:()=>sfx.sat(-15)},{t:'Ať si Praha nechá dotaci',d:'Dotace na konci pětiletky −50 mega',i:'x',f:()=>sfx.sub(-50)}]},
+  news:['Nová čtvrť bez jediného parkovacího domu. Řidiči nevěří vlastním očím.','Trnitá: tisíce nových bytů, nula stanic. Lidi jezdí tramvají na střeše.']},
+ {t:'Kosmodrom Tuřany',intro:'Z letiště v Tuřanech se stává kosmodrom. Lety na Měsíc! Prodluž metro až tam, ať astronauti nestojí v koloně.',
+  goals:[siteGoal('Kosmodrom Tuřany')],
+  dil:{who:'ministr',q:'„Na Měsíc poletí jen Praha, nebo i Brno?“',a:[{t:'I Brno!',d:'−80 mega, kosmodrom přitáhne o polovinu víc lidí',i:'star',f:()=>{sfx.money(-80);siteBoost('Kosmodrom Tuřany',1.5)}},{t:'Ať si to Praha nechá',d:'+80 mega',i:'coin',f:()=>sfx.money(80)}]},
+  news:['Z Tuřan na Měsíc s přestupem v Chrlicích. Praha pořád čeká na metro na letiště.','Raketa odstartovala, cestující ještě stojí v koloně na Kaštanové.']},
+ {t:'Po sto letech',intro:'Po sto letech debat se otevírá nové hlavní nádraží. Fakt. Postav u něj přestup aspoň dvou linek.',
+  goals:[{t:'Přestup aspoň 2 linek u Nového hlavního nádraží',ok:()=>nearSite('Nové hlavní nádraží',t=>linesAt(t.i)>=2)}],
+  dil:{who:'primator',q:'„Slavnostní otevření nádraží. Pásku přestřihnu já, nebo ten váš Béďa?“',a:[{t:'Pan primátor',d:'Dotace na konci pětiletky +60 mega',i:'flag',f:()=>sfx.sub(60)},{t:'Béďa!',d:'Spokojenost Brňáků +20',i:'smile',f:()=>{sfx.sat(20);S.flags.suit=1;beda('Já v obleku a s nůžkama! Mamka bude koukat v televizi.',9000,'beda',true,'suit')}}]},
+  news:['Odsun nádraží dokončen. Historici hlásí konec jedné éry nudy.','Nové nádraží otevřeno. Vlaky jezdí, metro ne. Lidi chodí pěšky přes Trnitou.']},
+ {t:'Inspekce z Prahy',intro:'Na konci pětiletky přijede ministr Vltavský na inspekci a sveze se tvým metrem. Ukaž mu, že Brno metro mít může. Sbírej body.',
+  goals:[{t:'Aspoň 650 bodů, ať má ministr co obdivovat',ok:()=>metrics().total>=650}],
+  dil:{who:'ministr',q:'„Na inspekci přijedu. Mám jet autem, nebo tím vaším metrem?“',a:[{t:'Metrem, ať vidí',d:'Spokojenost +10',i:'metro',f:()=>sfx.sat(10)},{t:'Ať ho veze Lojza',d:'Lojza ho sveze Felicií. Hněv řidičů −20',i:'car',f:()=>{sfx.anger(-20);beda('Lojza veze ministra Felicií po Hradecké. To bude zážitek.',8000)}}]},
+  news:['','']}];
+function chGoalsHtml(c){return c.goals.map(g=>{const ok=g.ok();return`<div class="goal${ok?' ok':''}">${ic(ok?'check':'flag')}<span>${esc(g.t)}</span></div>`}).join('')}
+function missionCard(){const c=CH[S.round];if(!c)return'';return`<div class="mission"><small>Kapitola ${S.round+1} z ${CH.length} · ${YEARS[S.round]}–${YEARS[S.round]+4}</small><b>${esc(c.t)}</b>${chGoalsHtml(c)}<small class="mbonus">Splněná mise: +50 mega a spokojenost +5</small></div>`}
+function chapterIntro(){const c=CH[S.round];if(!c)return;dlg(`Kapitola ${S.round+1} z ${CH.length}`,`<img class="chart" src="assets/ch${S.round+1}.webp" alt="">${''}<div class="hello">${FRANTA}<div class="bub"><b>${esc(c.t)}</b><br>${esc(c.intro)}</div></div><h3>Mise do roku ${YEARS[S.round]+4}</h3>${chGoalsHtml(c)}<p class="hint">Mise najdeš i vpravo v panelu. Splněná mise: +50 mega a spokojenost +5.</p>`,[{t:'Jedem',d:`Rok ${YEARS[S.round]}, ${Math.round(S.money)} mega v kase`,i:'play',k:'gift',f:()=>{renderInfo();autoSave()}}])}
+function portrait(who){const p=PEOPLE[who];return`<div class="who"><span class="wav" style="background:${p.c}">${p.img?pic(p.img,p.n):ic(p.i)}</span><b>${esc(p.n)}</b></div>`}
+function dilTick(){const c=CH[S.round];if(!c||!c.dil||S.dil||!S.run||S.cal<.42||modalOpen()||tut>=0)return;S.dil=1;const d=c.dil;
+ dlg('Rozhodni',`${portrait(d.who)}<p class="dq">${esc(d.q)}</p>`,d.a.map(a=>({t:a.t,d:a.d,i:a.i,f:()=>{a.f();renderInfo();renderChips();autoSave()}})))}
+function storyTick(){if(S.flags&&S.flags.vank){const st=siteBy('Galerie Vaňkovka');if(st){const t=S.st.find(t=>!t.dead&&!t.custom&&!t.vank&&Math.hypot(t.x-st.x,t.y-st.y)<=R_CATCH);if(t){t.name='Vaňkovka Shopping Experience Station';t.vank=1}}}dilTick()}
+const votes=ok=>Math.round(Math.min(95,22+S.sat*.62+(ok?6:0)));
+function paperHtml(c,ok,res){const y=YEARS[S.round],cv=document.createElement('canvas');cv.width=1600;cv.height=1000;let img='';try{drawPlan(cv);img=cv.toDataURL('image/jpeg',.82)}catch(e){}
+ const sp=split(S.trips),up=S.sites.filter(x=>x.yr===S.round+2),v=votes(ok),sub=subsidy()+(S.subBonus||0);
+ return`<div class="paper"><div class="mast"><b><img src="assets/noviny-logo.webp" alt="Brněnský večerník"></b><span>Prosinec ${y+4} · cena 5 Kč · vychází, kdy se mu chce</span></div>
+ <h1>${esc(ok?c.news[0]:c.news[1])}</h1>
+ <div class="pcols"><div><figure><img src="assets/ch${S.round+1}.webp" alt=""><figcaption>Foto: archiv Večerníku</figcaption></figure>${img?`<figure class="pplan"><img src="${img}" alt="Plánek metra"><figcaption>Plánek metra k roku ${y+4}</figcaption></figure>`:''}</div>
+ <div class="pside"><h4>${ic('flag')}Mise „${esc(c.t)}“: ${ok?'splněno':'nesplněno'}</h4>${res}${ok?'<p><b>+50 mega</b> a spokojenost +5.</p>':'<p>Bonus propadl. Příště to vyjde.</p>'}
+ <h4>${ic('people')}Volby: pro metro ${v} %</h4><p>${v>=60?'Brňáci metro milujou.':v>=45?'Brňáci metro tolerujou.':'Brňáci brblají.'} Magistrát posílá <b>${sub} mega</b>.</p>
+ <h4>${ic('metro')}Pětiletka v číslech</h4><p>Metro odvezlo <b>${S.rdel.toLocaleString('cs')}</b> lidí, jezdí jím <b>${sp} %</b> cest. Jízdné vyneslo <b>${Math.round(S.rinc)} mega</b>.</p>
+ ${up.length?`<h4>${ic('cal')}Za pět let se otevře</h4><p>${up.map(x=>`${esc(x.n)}: ${esc(x.d)}`).join('. ')}.</p>`:''}</div></div></div>`}
+function endingFor(sc){return sc>=650?['Praha závidí','Ministr vystoupil na Štatlu a zeptal se, jestli by Brno nepostavilo metro i Praze.','end-best']:sc>=400?['Brno má metro','Ministr po jízdě: „Funguje to. Nechápu jak, ale funguje.“','end-mid']:['Sklepy na víno','Ministr se svezl jednou stanicí a odjel. Ze stanic jsou teď vinárny. Brňáci si nestěžují.','end-worst']}
+/* ---------- Béďa (a spol.) reagují na to, co hráč dělá ---------- */
+let RX={last:0,done:{}};
+function react(key,text,who='beda',cd=0){if(!S||!S.run||tut>=0||modalOpen()||!$('#coach').hidden)return false;const now=performance.now();if(now-RX.last<9000)return false;const d=RX.done[key];if(d&&(!cd||now-d<cd))return false;
+ RX.done[key]=now;RX.last=now;RX.lock=now+5000;bedaNext=Math.max(bedaNext,now+24000);beda(text,8500,who,true,who==='beda'?RXM[key]||'':'');return true}
+const RXM={st1:'happy',line1:'happy','lm-tygr':'happy',pub:'happy',loop:'happy',sp30:'happy',sp50:'happy',sat80:'happy',train1:'happy',rename:'happy',broke:'shock',drahy:'shock',pole:'shock',over:'shock',river:'shock',delline:'shock'};
+const lmNear=s=>{let b=null,bd=520;for(const l of LM){if(!lmOn(l))continue;const d=Math.hypot(l.x-s.x,l.y-s.y);if(d<bd){bd=d;b={n:l.n,t:l.k,x:l.x,y:l.y}}}return b};
+const PUBT=new Set(['mice','traubka','mydlo','severka','lokal','poutnik','bozenka','pegas','kocka','stojaka','stopka','tabule','blahovka','panda','neni','muzy','fleda','','bajk']);
+const LMRX={pivovar:'Stanice u Starobrna. Konečně někdo myslí na logistiku.',lod:'Metro k Prýglu. V létě se tam narvou všichni i s nafukovacím krokodýlem.',kostnice:'Stanice u kostnice. Aspoň tam nikdo nebude reklamovat zpoždění.',
+ mamut:'Mamut z Anthroposu bude jezdit metrem. Konečně vyleze z muzea.',hvezdarna:'Metro ke hvězdárně. Kdo nestihne kometu, stihne aspoň vlak.',stadion:'Stanice Za Lužánkami. Stanici máme, teď ještě ten stadion.',
+ vila:'Vila Tugendhat má metro. Mies van der Rohe by chtěl čistší dlaždičky.',rondo:'Stanice u Ronda. Kometa jede, fanoušci taky!',letiste:'Metro na letiště. Na tohle Praha čeká dodnes.',tygr:'Stanice U Tygra. Sem se vždycky vrátíš.',
+ spilberk:'Stanice pod Špilberkem. Kasematy tunely mají, ty jen přidáváš.',petrov:'Stanice pod Petrovem. Zvony tu bijou poledne v jedenáct, tak snad aspoň vlaky pojedou na čas.',radnice:'Stanice u Staré radnice. Pozdravuj draka.',
+ orloj:'Stanice u orloje. Kuličku nechytíš, ale vlak jo.',nadrazi:'Stanice u nádraží. To se nikdy nepřestěhuje, že jo.',az:'Metro k AZ Tower. Výtahem nahoru, vlakem dolů.',divadlo:'Metro k divadlu. Po představení domů bez taxíku.',divadlo2:'Metro k divadlu. Po představení domů bez taxíku.',
+ fakulta:'Studenti z {n} teď budou chodit pozdě s lepší výmluvou.',pavilon:'Stanice u výstaviště. Na veletrh konečně bez kolony.',hrad:'Metro až k Veveří? Rytíři by koukali.',arena:'Stanice u nové arény. Kometa už nemusí do Ronda pěšky.'};
+function rxStation(s){if(!s)return;const live=S.st.filter(t=>!t.dead).length;
+ if(live===1&&react('st1','První stanice! Teď ji spoj s další, ať to není jen díra do země.'))return;
+ const l=lmNear(s);if(l){if(l.n==='U Tygra'&&react('lm-tygr',LMRX.tygr))return;if((l.t==='hospoda'||PUBT.has(l.t))&&react('pub',`Stanice u hospody ${l.n}. Brňák jde na jedno, metrem se vrátí po dvanáctém.`,'beda',90000))return;const t=LMRX[l.t];if(t&&react('lm-'+l.n,t.replace('{n}',l.n)))return}
+ if((s.res||0)+(s.job||0)<350)react('pole','Stanice v poli. Tam jezdí leda srnky a Lojza na houby.','beda',90000)}
+function rxLine(k,a,b,n0,lp){const Ln=S.lines[k];if(!Ln)return;const A=S.st[a],B=S.st[b];
+ if(!RX.done.line1&&usedLines().length===1&&n0===0&&react('line1','První tunel! Praha teď tvrdí, že to byl jejich nápad.'))return;
+ if(n0===0&&k>0&&react('line'+k,`Linka ${Ln.l}! Brno má víc linek metra než Praha nápadů.`))return;
+ if(!lp&&Ln.loop&&react('loop','Okružní jízda! Turisti budou jezdit dokola a magistrát bude tvrdit, že to byl plán.'))return;
+ if(A&&B&&riverCross(A,B)>0&&react('river','Tunel pod řekou. Doufám, že máš holínky.','beda',120000))return;
+ if(A&&B&&segCost(A,B).cost>=70&&react('drahy','Tenhle tunel stál víc než Lojzova Felicie. Desetkrát.','beda',120000))return;
+ if(Ln.stops.length>=10)react('dlouha'+k,`Linka ${Ln.l} má ${Ln.stops.length} stanic. Kdo jede z jednoho konce na druhý, ať si vezme svačinu.`)}
+function rxTick(){if(!S||!S.run)return;const live=S.st.filter(t=>!t.dead);
+ const over=live.find(t=>t.wait.length>lim(t)*.9);if(over&&react('over',`Na stanici ${esc(over.name)} čekám tak dlouho, že jsem si upletla svetr. Přidejte vlak!`,'marcela',70000))return;
+ if(S.money<20&&live.length>2&&react('broke','Kasa je prázdná. Zkus poprosit Prahu, ať se zasmějeme.','beda',150000))return;
+ if(S.anger>=80&&react('angry','Už toho mám dost! Ještě jedna zbouraná silnice a jdu na magistrát.','lojza',120000))return;
+ const sp=split(S.trips);if(S.trips.m+S.trips.c>200){if(sp>=50&&react('sp50','Půlka Brna jezdí metrem. Lojza prodává Felicii.'))return;if(sp>=30&&react('sp30','Třetina Brna jezdí metrem. Na Hradecké je poprvé volno.'))return}
+ if(S.sat>=80&&react('sat80','Metro jezdí, babičky spokojené. Upeču vám bábovku.','marcela'))return;
+ if(S.round===0&&S.cal>.12&&!live.length)react('idle','Tak co, budem stavět, nebo jen koukat na mapu? Klikni do mapy a postav stanici.')}
+function autoSave(){}
 function endRound(){S.run=false;const sp=split(S.trips);S.hist.push({y:YEARS[S.round],del:S.rdel,sp,cov:coverage(),jcov:jobCoverage(),km:netKmNow(),park:S.rpark,anger:S.anger|0,rs:routeScore().total,...(()=>{const a0=S.acc0||{t:0,sat:0,anger:0},t=S.acc.t-a0.t;return t>0?{sat:(S.acc.sat-a0.sat)/t,ang:(S.acc.anger-a0.anger)/t}:{sat:S.sat,ang:S.anger}})()});S.acc0={...S.acc};S.rpark=0;
  if(S.round>=YEARS.length-1){showEnd(true);return}
- const pool=REWARDS.filter(r=>!r.ok||r.ok()).sort(()=>Math.random()-.5).slice(0,2);
- dlg(`Pětiletka ${YEARS[S.round]}–${YEARS[S.round]+4}`,`<h2>${YEARS[S.round]}–${YEARS[S.round]+4} je za námi</h2><p>Metro odvezlo <b>${S.rdel}</b> lidí a jezdí jím <b>${sp} %</b> cest napříč Brnem. Zbytek stojí v koloně na Hradecké.</p><p>Jízdné ti za těch 5 let vyneslo <b>${Math.round(S.rinc)} mega</b> (Brňáci jsou spokojení na ${Math.round(S.sat)} %, takže jízdenka stojí ×${(fare()*TS).toFixed(2)}). Magistrát přidává dotaci <b>+${subsidy()} mega</b>, čím spokojenější lidi, tím víc. Kolem tvých stanic rostou nové domy.</p>${(()=>{const up=S.sites.filter(x=>x.yr===S.round+1);return up.length?`<p><b>Teď se otevírá:</b> ${up.map(x=>esc(x.n)).join(', ')}. Pokud tam už vede metro, vyroste to naplno a dostaneš +40 mega.</p>`:''})()}${(()=>{const up=S.sites.filter(x=>x.yr===S.round+2);return up.length?`<p><b>Za 5 let se staví:</b> ${up.map(x=>`${esc(x.n)} (${esc(x.d)})`).join(', ')}. Na mapě je to žlutý přerušovaný kruh. Dostaň tam metro včas.</p>`:''})()}<p>Na rok ${YEARS[S.round+1]} si vyber jednu věc:</p>`,pool.map(r=>({t:r.n,d:r.d,i:r.i,k:'gift',f:()=>{r.f();nextRound()}})))}
-function nextRound(){S.rpark=0;UNDO=[];renderUndo();S.round++;S.money+=subsidy();S.rinc=0;S.boom+=.18;S.rdel=0;S.min=360;S.trips={m:0,c:0};S.anger=Math.max(0,S.anger-split(S.tripsAll)*.3);
+ const pool=REWARDS.filter(r=>!r.ok||r.ok()).sort(()=>Math.random()-.5).slice(0,2),c=CH[S.round],res=chGoalsHtml(c),ok=c.goals.every(g=>g.ok());if(ok){sfx.money(50);sfx.sat(5)}S.lastOk=ok;
+ dlg(`Pětiletka ${YEARS[S.round]}–${YEARS[S.round]+4}`,paperHtml(c,ok,res)+`<p class="pnext">Na rok ${YEARS[S.round+1]} si vyber jednu věc:</p>`,pool.map(r=>({t:r.n,d:r.d,i:r.i,k:'gift',f:()=>{r.f();nextRound()}})));$('#modal .dlg').classList.add('wide')}
+function nextRound(){growthBuild(true);const h0=HS.list.length;S.rpark=0;UNDO=[];renderUndo();S.round++;S.money+=Math.max(0,subsidy()+(S.subBonus||0));S.subBonus=0;S.dil=0;S.rgu=0;S.rinc=0;S.boom+=.18;S.rdel=0;S.min=360;S.trips={m:0,c:0};S.anger=Math.max(0,S.anger-split(S.tripsAll)*.3);
  const con=S.st.filter(s=>S.adj[s.i].length);
  for(let i=0;i<S.res.length;i++){const[x,y]=cellXY(i);const near=con.some(s=>Math.hypot(s.x-x,s.y-y)<=R_CATCH);const gr=S.grow[i];
   if(near){S.res[i]=Math.min(G.res0[i]*4+600+S.capR[i],S.res[i]*(1.08+gr*.06)+gr*60);S.job[i]=Math.min(G.job0[i]*4+600+S.capR[i],S.job[i]*(1.06+gr*.04)+gr*30)}else{S.res[i]*=1.004;if(gr){S.res[i]+=40;S.job[i]+=20}}}
- const sm=openSites();if(sm.length)setTimeout(()=>toast(sm.join(' ')),400);buildCum();S.st.forEach(catchment);S.cal=0;S.hold=0;S.hol=null;S.holY=-1;S.wxk=-1;mapDirty=true;renderChips();renderInfo();S.run=true}
-let lastGU=0;function giveUp(s){const n=Math.ceil(s.wait.length*.5);S.gu+=n;s.wait.splice(0,n);S.trips.c+=n;S.tripsAll.c+=n;S.rc+=n;S.sat=Math.max(0,S.sat-5);S.anger=Math.min(100,S.anger+2);s.crowd=.35;
+ const sm=openSites();growthBuild(true);const dh=HS.list.length-h0;if(dh>=3)sm.push(`Kolem metra vyrostlo ${dh} nových domů.`);if(sm.length)setTimeout(()=>toast(sm.join(' ')),400);buildCum();S.st.forEach(catchment);S.cal=0;S.hold=0;S.hol=null;S.holY=-1;S.wxk=-1;mapDirty=true;renderChips();renderInfo();S.run=true;setTimeout(chapterIntro,sm.length?900:100)}
+let lastGU=0;function giveUp(s){const n=Math.ceil(s.wait.length*.5);S.gu+=n;S.rgu=(S.rgu||0)+n;s.wait.splice(0,n);S.trips.c+=n;S.tripsAll.c+=n;S.rc+=n;S.sat=Math.max(0,S.sat-5);S.anger=Math.min(100,S.anger+2);s.crowd=.35;
  if(performance.now()-lastGU>6000){lastGU=performance.now();toast(`Na stanici ${s.name} se nedalo nastoupit. ${n} lidí to vzdalo a jede autem. Přidej vlak nebo přestup.`)}}
-function gameOver(s){S.run=false;S.hist.push({y:YEARS[S.round],del:S.rdel,sp:split(S.trips),cov:coverage(),anger:S.anger|0,rs:routeScore().total});
+function gameOver(s){S.run=false;clearSave();S.over=true;S.hist.push({y:YEARS[S.round],del:S.rdel,sp:split(S.trips),cov:coverage(),anger:S.anger|0,rs:routeScore().total});
  dlg('Kolaps',`<h2>${esc(s.name)} praská ve švech</h2><p>Na nástupišti se mačká ${s.wait.length} lidí a vlak nikde. Praha si ničeho nevšimla.</p><p>Dotáhl jsi to do roku <b>${YEARS[S.round]}</b>. Plánek ti ale nikdo nevezme.</p>`,[{t:'Ukaž můj plánek',d:'a diplom',f:()=>showEnd(false)},{t:'Ještě jednou',f:start}])}
-function start(){UNDO=[];newGame();S.runId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);rebuild();S.run=true;setSpeed(1);$('#end').classList.remove('show')}
+function start(){UNDO=[];RX={last:0,done:{}};setGS((LENS.find(l=>l.k===lenK)||LENS[1]).gs);newGame();S.runId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);rebuild();S.run=true;setSpeed(1);$('#end').classList.remove('show')}
 const TUT=[
  {t:'Čus, já su Béďa a provedu tě. Tohle je Brno. <b>Modré tečky</b> jsou místa, kde lidi bydlí, <b>červené</b> místa, kde pracují. Čím větší tečka, tím víc lidí. Čas zatím stojí.',btn:1},
  {t:'Klikni do mapy na místo s <b>velkými modrými tečkami</b>, třeba do Bystrce, Líšně nebo Žabovřesk. Postavíš první stanici za 15 mega. Žlutý kruh ukazuje, odkud k ní lidi dojdou pěšky.',ok:()=>S.st.filter(t=>!t.dead).length>=1,w:'Čekám, až postavíš stanici…'},
@@ -666,7 +804,7 @@ const TUT=[
  {t:'Vpravo je <b>Skóre trasy</b>: kolik lidí jezdí metrem, pokrytí, efektivita a jak moc se podobáš slizovce. Spokojení lidi = dražší jízdenka a větší dotace od magistrátu na konci každého kola.',btn:1,hl:'#info'},
  {t:'Poslední věc: <b>žluté přerušované kruhy</b> jsou stavby, které se teprve otevřou. Dovez tam metro včas. Roky běží i s ročními obdobími a svátky, hodnotí se vždy po pětiletce. Končíme v roce 2040 a pak tě čeká diplom. Hurá do toho!',btn:1,end:1}];
 let tut=-1;
-function tutShow(){const st=TUT[tut],c=$('#coach');document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));if(!st){c.hidden=true;tut=-1;return}
+function tutShow(){const st=TUT[tut],c=$('#coach');document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));if(!st){const was=!c.hidden;c.hidden=true;tut=-1;if(was&&S&&S.run)setTimeout(chapterIntro,300);return}
  c.hidden=false;$('#ctxt').innerHTML=st.t+(st.w?`<br><span class="wait">${st.w}</span>`:'');$('#cNext').hidden=!st.btn;$('#cNext').textContent=st.end?'Jedem!':'Dál';if(st.hl&&st.hl!=='#cv')$(st.hl).classList.add('pulse')}
 function tutNext(){const st=TUT[tut];if(st&&st.go)setSpeed(1);if(st&&st.end){try{localStorage.setItem('metro-tut','1')}catch(e){}}tut++;if(tut>=TUT.length)tut=-1;if(tut<0){tutShow();return}tutShow()}
 function tutStart(){tut=0;setSpeed(0);tutShow()}
@@ -674,7 +812,30 @@ function tutTick(){if(tut<0)return;const st=TUT[tut];if(st.ok&&st.ok())tutNext()
 $('#cNext').onclick=tutNext;$('#cSkip').onclick=()=>{if(S.speed===0)setSpeed(1);tut=-1;tutShow();try{localStorage.setItem('metro-tut','1')}catch(e){}};
 $('#tUndo').onclick=()=>undo();$('#bedaX').onclick=()=>bedaHide();$('#tMap').onclick=()=>showMap();$('#tKeys').onclick=()=>keyHelp();
 $('#tHelp').onclick=()=>{$('#modal').classList.remove('show');tutStart()};
-function intro(){dlg('Vítej v Brně',`<div class="hello">${FRANTA}<div class="bub"><b>Čus, já su Béďa.</b> Brno metro nikdy mít nebude. Tak si ho postavíme sami, ne?</div></div><div class="how"><div>${ic('pin')}<span><b>Klikni</b> do mapy<br>= stanice</span></div><div>${ic('route')}<span><b>Táhni</b> mezi stanicema<br>= linka</span></div><div>${ic('flow')}<span><b>Oranžové</b> oblouky<br>předělej na zelené</span></div></div>`,[{t:'Proveď mě hrou',d:'Béďa ti vše ukáže krok za krokem',i:'flag',k:'gift',f:()=>{start();tutStart()}},{t:'Znám to, jedem',d:'Rok 1995, 250 mega v kase',i:'play',f:start}])}
+/* ---------- délka hry a ukládání ---------- */
+// délka hry = jak rychle běží celá simulace (vlaky, lidi i kalendář), ekonomika zůstává stejná
+const LENS=[{k:10,n:'Rychlovka',d:'asi 10 minut',gs:10},{k:30,n:'Na kafe',d:'asi 30 minut',gs:3.3},{k:60,n:'Na večer',d:'asi hodina',gs:1.66},{k:100,n:'Pohodová',d:'1 h 40 min, sezóna 30 s',gs:1}];
+let GS=1;
+const ROUNDSEC=245.6; // reálné sekundy jedné pětiletky při TS=1 a rychlosti 1×
+let lenK=30;try{lenK=+localStorage.getItem('metro-len')||30}catch(e){}if(!LENS.some(l=>l.k===lenK))lenK=30;
+const fmtS=n=>{n=Math.round(n);return n<60?`${n} s`:n%60&&n<600?`${Math.floor(n/60)} min ${n%60} s`:`${Math.round(n/60)} min`};
+function setGS(g){GS=g;const yr=ROUNDSEC*TS/5/GS,t=['Pauza · mezerník',`1× · rok za ${fmtS(yr)}`,`2× · rok za ${fmtS(yr/2)}`,`3× · rok za ${fmtS(yr/3)}`];document.querySelectorAll('#spd .btn').forEach((b,i)=>{b.dataset.tip=t[i];if(i)b.setAttribute('aria-label',`Rychlost ${i}×, ${t[i].split('· ')[1]}`)})}
+const SAVEK='metro-save-v1';
+function autoSave(){if(!S||!S.runId||S.over||!S.st.length)return;try{const o=JSON.stringify({v:1,t:Date.now(),gs:GS,len:lenK,S},function(k,v){
+  if(v instanceof Float32Array)return{__f:Array.from(v,x=>Math.round(x*10)/10)};if(v instanceof Set)return{__s:[...v]};
+  if(k==='line'&&v&&v.stops)return S.lines.indexOf(v);if(k==='wait'||k==='pax')return[];if(k==='hol'||k==='adj'||k==='comp')return undefined;return v});localStorage.setItem(SAVEK,o)}catch(e){}}
+function savedGame(){try{const o=JSON.parse(localStorage.getItem(SAVEK)||'null');return o&&o.v===1&&o.S&&o.S.st?o:null}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(SAVEK)}catch(e){}}
+function loadGame(){const o=savedGame();if(!o)return start();UNDO=[];renderUndo();
+ const T=JSON.parse(JSON.stringify(o.S),(k,v)=>v&&typeof v==='object'?(v.__f?Float32Array.from(v.__f):v.__s?new Set(v.__s):v):v);
+ S=T;S.hold=0;S.hol=null;S.selSt=-1;S.moving=-1;S.rewire=null;S.st.forEach(s=>{s.wait=[];s.crowd=0});S.trains.forEach(t=>{t.line=S.lines[t.line];t.pax=[];t.i=0;t.dir=1;t.prog=0;t.dwell=0});S.trains=S.trains.filter(t=>t.line);
+ lenK=o.len||lenK;setGS(o.gs||1);S.comp=[];rebuild();S.st.forEach(catchment);buildCum();mapDirty=true;S.run=true;setSpeed(1);renderChips();renderInfo();$('#end').classList.remove('show');
+ const ago=Math.round((Date.now()-o.t)/60000);toast(`Vítej zpátky! Kapitola ${S.round+1}, rok ${calNow().y}.`,'again');setTimeout(()=>beda(`Čus, zase ty! Pokračujem tam, kde jsme skončili${ago>60*20?' včera':''}. ${esc(CH[S.round]?.t||'')}.`,7000),600)}
+addEventListener('visibilitychange',()=>{if(document.hidden)autoSave()});addEventListener('pagehide',autoSave);
+function intro(){const sv=savedGame(),lensHtml=`<h3 class="lenh">Jak dlouho chceš hrát?</h3><div class="lens">${LENS.map(l=>`<button class="btn${l.k===lenK?' on':''}" data-len="${l.k}"><b>${l.n}</b><small>${l.d}</small></button>`).join('')}</div>`;
+ const cont=sv?[{t:'Pokračovat v rozehrané hře',d:`Kapitola ${sv.S.round+1}: ${CH[sv.S.round]?.t||''} · ${(LENS.find(l=>l.k===sv.len)||{}).n||''}`,i:'again',k:'gift',f:loadGame}]:[];
+ dlg('Vítej v Brně',`<img class="chart hero" src="assets/uvod.webp" alt=""><div class="hello">${FRANTA}<div class="bub"><b>Čus, já su Béďa.</b> Brno metro nikdy mít nebude. Tak si ho postavíme sami, ne?</div></div><div class="how"><div>${ic('pin')}<span><b>Klikni</b> do mapy<br>= stanice</span></div><div>${ic('route')}<span><b>Táhni</b> mezi stanicema<br>= linka</span></div><div>${ic('flow')}<span><b>Oranžové</b> oblouky<br>předělej na zelené</span></div></div>`,[...cont,{t:sv?'Nová hra s průvodcem':'Proveď mě hrou',d:'Béďa ti vše ukáže krok za krokem',i:'flag',k:sv?'':'gift',f:()=>{start();tutStart()}},{t:sv?'Nová hra':'Znám to, jedem',d:'Rok 1995, 250 mega v kase',i:'play',f:()=>{start();setTimeout(chapterIntro,50)}}]);
+ $('#dbody .acts').insertAdjacentHTML('beforebegin',lensHtml);document.querySelectorAll('#dbody .lens .btn').forEach(b=>b.onclick=()=>{lenK=+b.dataset.len;try{localStorage.setItem('metro-len',lenK)}catch(e){}document.querySelectorAll('#dbody .lens .btn').forEach(x=>x.classList.toggle('on',x===b))})}
 
 /* ---------- UI ---------- */
 function tPrice(){return 40+S.bought*12}
@@ -696,6 +857,7 @@ function setSpeed(v){S.speed=v;document.querySelectorAll('#spd .btn').forEach(b=
 $('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.s)});
 $('#info').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||S.selSt<0)return;const i=S.selSt,a=b.dataset.act;
  if(a==='rewire'){const k=+b.dataset.k;S.moving=-1;S.rewire=S.rewire&&S.rewire.k===k?null:{k,i};if(S.rewire)toast(`Klikni na stanici, přes kterou má linka ${S.lines[k].l} jet místo ${S.st[i].name}.`,'reroute')}else if(a==='unlink')unlink(+b.dataset.k,i);else if(a==='move'){S.rewire=null;S.moving=S.moving===i?-1:i;if(S.moving>=0)toast('Klikni do mapy, kam stanici přesunout.')}else if(a==='del')askDemolish(i);else if(a==='short')askShorten(+b.dataset.k,i);else if(a==='ins'){const k=+b.dataset.k;insertInto(k,nearestSeg(S.lines[k],S.st[i]),i)}else if(a==='join'){const Ln=S.lines[+b.dataset.k],e0=Ln.stops[0],e1=Ln.stops[Ln.stops.length-1],s0=S.st[i],e=Math.hypot(S.st[e0].x-s0.x,S.st[e0].y-s0.y)<Math.hypot(S.st[e1].x-s0.x,S.st[e1].y-s0.y)?e0:e1;if(tryAdd(+b.dataset.k,e,i))toast(`Přestup! ${s0.name} je teď uzel.`)}else if(a==='close'){S.selSt=-1;S.moving=-1}renderInfo()});
+$('#info').addEventListener('change',e=>{if(e.target.id==='stName'&&S.selSt>=0)react('rename',`${esc(S.st[S.selSt].name)}? To se mi líbí víc než ten magistrátní název.`,'beda',60000)});
 $('#info').addEventListener('input',e=>{if(e.target.id==='stName'&&S.selSt>=0){const s=S.st[S.selSt];s.name=e.target.value.trim()||s.name;s.custom=true}});
 $('#zin').onclick=()=>zoomAt(1.4,W/2,H/2);$('#zout').onclick=()=>zoomAt(1/1.4,W/2,H/2);
 function renderInfo(){if(!S)return;const el=$('#info');
@@ -706,11 +868,11 @@ function renderInfo(){if(!S)return;const el=$('#info');
 const hs=null;
  if(hs){el.innerHTML=`<h3 class="ih">${ic('pin')}${esc(hs.name)}</h3><p>${esc(ctvAt(hs.x,hs.y))}</p><div class="stats"><span>${ic('home')}Bydlí v dosahu</span><b>${Math.round(hs.res).toLocaleString('cs')}</b><span>${ic('job')}Pracuje v dosahu</span><b>${Math.round(hs.job).toLocaleString('cs')}</b><span>${ic('people')}Čeká na nástupišti</span><b>${hs.wait.length}</b><span>${ic('route')}Linky</span><b>${S.lines.filter(Ln=>Ln.stops.includes(hs.i)).map(Ln=>Ln.l).join(', ')||'žádná'}</b></div>`;return}
  const leg=Object.values(CAT).map(([c,n])=>`<span><i class="dot" style="background:${c}"></i>${n}</span>`).join('');
- el.innerHTML=tool==='bull'?`<h3 class="ih">${ic('hammer')}Bourání</h3><p>Klikni na stanici a zbouráš ji (+5 mega). <b>Klikni na tunel metra</b> a linka může stanici vynechat, nebo se rozpojit. Klikni na hlavní ulici a místo ní vznikne bulvár se stromy a domy, víc lidí přesedne do metra a dostaneš love za pozemky.</p><p>Hlavní tah: +40 mega, hněv +30. Menší ulice: +15 až 25 mega. Hněv časem opadne, když lidi jezdí metrem.</p>`
+ el.innerHTML=tool==='bull'?`<h3 class="ih">${ic('hammer')}Bourání</h3><p>Klikni na stanici a zbouráš ji (+5 mega). <b>Klikni na tunel metra</b> a linka může stanici vynechat, nebo se rozpojit. Klikni na hlavní ulici a místo ní vznikne bulvár se stromy a domy, víc lidí přesedne do metra a dostaneš love za pozemky.</p><p>Hlavní tah: +40 mega, hněv +30. Menší ulice: +15 až 25 mega. Hněv časem opadne, rychleji když lidi jezdí metrem. Když by přetekl přes 100 %, magistrát bourání nepovolí, dokud řidiči nevychladnou. Peníze ti nikdo nebere.</p>`
  :`${flowCard()}<h3 class="ih" style="margin-top:14px">${ic('help')}Jak na to</h3><p>Klikni do mapy = stanice. Táhni ze stanice na stanici = linka. Klikni na linku = nová stanice uprostřed úseku. Klikni na stanici = upravit, zbourat nebo vložit do jiné linky (přestup). Přibliž mapu a uvidíš brněnské dominanty. Nejvíc lidí bydlí v tmavě modrých místech, práce je v červených.</p><p>Stanic: <b>${S.st.filter(s=>!s.dead).length}</b></p><div class="leg">${leg}</div>`}
 function netKmNow(){return S.lines.reduce((a,Ln)=>{const n=Ln.stops.length,m=Ln.loop?n:n-1;let t=0;for(let i=0;i<m;i++){const A=S.st[Ln.stops[i]],B=S.st[Ln.stops[(i+1)%n]];t+=Math.hypot(A.x-B.x,A.y-B.y)}return a+t/1000},0)}
 function flowCard(){const fl=topFlows(5);const km=netKmNow();const eff=km?Math.round(S.trips.m/km):0;const R=routeScore(),bar=(n,v,c,t)=>`<div class="bar"><span>${n}</span><i><b style="width:${v}%;background:${c}"></b></i><em>${t??v}</em></div>`;
- const MM=metrics();return `<div class="live"><span>${ic('star')}Průběžně <b>${MM.total}</b> bodů</span><small>${rank(MM.total)[0]}</small></div><div class="minicats">${CATS.slice(1).map(([k,n,i])=>`<span title="${n}">${ic(i)}<b>${MM.cat[k]}</b></span>`).join('')}</div><h3 class="ih">${ic('slime')}Skóre trasy <span class="big">${R.total}</span>/100</h3>${bar('Jezdí metrem',R.spN,'#22a447',R.sp+' %')}${bar('Pokrytí',R.cov,'#1f5fd1',R.cov+' %')}${bar('Efektivita',R.eff,'#ffb800')}${bar('Jako slizovka',R.match,'#e6a700')}
+ const MM=metrics();return `${missionCard()}<div class="live"><span>${ic('star')}Průběžně <b>${MM.total}</b> bodů</span><small>${rank(MM.total)[0]}</small></div><div class="minicats">${CATS.slice(1).map(([k,n,i])=>`<span title="${n}">${ic(i)}<b>${MM.cat[k]}</b></span>`).join('')}</div><h3 class="ih">${ic('slime')}Skóre trasy <span class="big">${R.total}</span>/100</h3>${bar('Jezdí metrem',R.spN,'#22a447',R.sp+' %')}${bar('Pokrytí',R.cov,'#1f5fd1',R.cov+' %')}${bar('Efektivita',R.eff,'#ffb800')}${bar('Jako slizovka',R.match,'#e6a700')}
  <p class="hint">${!R.ready?'Slizovka zatím roste, postav aspoň 3 propojené stanice.':R.match<40?'Slizovka by vedla linky jinudy. Zapni „Slizovka“ a podívej se kudy.':'Tvoje síť sedí slizovce. Příroda souhlasí.'}</p>
  <div class="stats"><span>Spokojenost Brňáků</span><b>${Math.round(S.sat)} %</b><span>Jízdné letos</span><b>${Math.round(S.rinc)} mega</b><span>Cena jízdenky</span><b>×${(fare()*TS).toFixed(2)}</b><span>Dotace na konci kola</span><b>${subsidy()} mega</b></div>
  <h3 class="ih" style="margin-top:12px">${ic('flow')}Kam lidi nejvíc jezdí</h3>${fl.length?`<ol class="fl">${fl.map(f=>`<li><b>${esc(CTV[f.a].n)} ⇄ ${esc(CTV[f.b].n)}</b><span>${Math.round(f.v*.8)} cest/den · metrem ${Math.round(f.m/f.v*100)} %</span></li>`).join('')}</ol><p class="hint">Oranžové oblouky = lidi jedou autem, zelené = jezdí metrem. Postav linku tam, kde je oblouk nejtlustší a nejoranžovější.</p>`:'<p class="hint">Za chvíli se tu ukáže, mezi kterými čtvrtěmi lidi jezdí.</p>'}
@@ -826,10 +988,10 @@ function scoreHtml(m){const R=m.raw,C=[
  return `<div class="scorebox"><div class="sctot"><b>${m.total}</b><span>bodů z 1000</span></div><div class="scsub"><p>Body jsou vážený průměr pěti kategorií přes všechny pětiletky (pozdější váží víc). Kdo jednu kategorii úplně zanedbá, přijde o až 20 % (vyváženost ${m.bal} %).${m.sites?` Bonus +${m.sites*10} za ${m.sites} ${m.sites===1?'čtvrť':m.sites<5?'čtvrti':'čtvrtí'}, kam metro dojelo včas.`:''}</p>
  <p class="big2">Z ulic denně zmizelo ~${R.cars.toLocaleString('cs')} aut.</p></div></div>
  <div class="scats">${C.map(([k,n,t])=>`<div class="scat"><div class="scath">${ic(CATS.find(c=>c[0]===k)[2])}<span>${n}</span><b>${m.cat[k]}</b></div><i><b style="width:${m.cat[k]}%"></b></i><p>${t}</p></div>`).join('')}</div>`}
-function showEnd(won){
+function showEnd(won){clearSave();if(S)S.over=true;
  if(!S.runId)S.runId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const M=metrics(),sc=M.total,[title,sub]=rank(sc),ul=usedLines(),netKm=ul.reduce((a,Ln)=>{const n=Ln.stops.length,m=Ln.loop?n:n-1;let s=0;for(let i=0;i<m;i++){const A=S.st[Ln.stops[i]],B=S.st[Ln.stops[(i+1)%n]];s+=Math.hypot(A.x-B.x,A.y-B.y)}return a+s/1000},0);
  let nm='';try{nm=localStorage.getItem('metro-name')||''}catch(e){}
- $('#endin').innerHTML=`<h2>${won?'Rok 2040: Brno má metro!':'Konec jízdy, ale plánek zůstává'}</h2><p>${won?'Teda aspoň tady. ':''}Tohle je síť, kterou jsi vymyslel. Vytiskni si ji, pošli ji na magistrát, nebo aspoň babičce do Líšně.</p>
+ $('#endin').innerHTML=`${won?(()=>{const[e1,e2,e3]=endingFor(sc);return`<div class="ending"><small>Brněnský večerník · inspekce z Prahy</small><img src="assets/${e3}.webp" alt=""><b>${e1}</b><p>${e2}</p></div>`})():''}<h2>${won?'Rok 2040: Brno má metro!':'Konec jízdy, ale plánek zůstává'}</h2><p>${won?'Teda aspoň tady. ':''}Tohle je síť, kterou jsi vymyslel. Vytiskni si ji, pošli ji na magistrát, nebo aspoň babičce do Líšně.</p>
  <div class="kpis"><div class="kpi"><b>${S.del.toLocaleString('cs')}</b><span>odvezených lidí</span></div><div class="kpi"><b>${split(S.tripsAll)} %</b><span>cest metrem místo auta</span></div><div class="kpi"><b>${coverage()} %</b><span>Brňáků má stanici za rohem</span></div><div class="kpi"><b>${netKm.toFixed(1)} km</b><span>tunelů, ${S.st.length} stanic</span></div><div class="kpi"><b>${S.removed.size}</b><span>zbouraných silnic</span></div></div>
  <h3>Hodnocení sítě</h3>${scoreHtml(M)}
  <h3>Žebříček</h3><div class="lbsend"><input id="nm2" maxlength="40" placeholder="Tvoje jméno do žebříčku" value="${esc(nm)}"><button class="btn on" id="gbSend">${ic('flag')}Poslat do žebříčku Brna</button><span id="gbMsg" class="hint"></span></div>
@@ -953,14 +1115,23 @@ function drawDiploma(c,plan,name,title,sub,sc,netKm){const g=c.getContext('2d'),
 
 /* ---------- smyčka ---------- */
 let last=performance.now(),acc=0,acc2=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(S&&D){if(S.run&&S.speed>0&&!$('#modal').classList.contains('show')&&!$('#end').classList.contains('show')){let t=dt*S.speed*CALM;while(t>0&&S.run){const s=Math.min(t,.05);step(s);t-=s}}
-  draw();hoverCard();acc+=dt;if(acc>.3){acc=0;tutTick();bedaTick();if(S.run)slimeTick(3);renderLed();if(S.selSt<0&&tool==='build'&&(acc2+=1)%4===0)renderInfo()}}requestAnimationFrame(loop)}
+let acc3=0;function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(S&&D){if(S.run&&S.speed>0&&!$('#modal').classList.contains('show')&&!$('#end').classList.contains('show')){let t=dt*S.speed*CALM*GS;while(t>0&&S.run){const s=Math.min(t,.05);step(s);t-=s}}
+  draw();hoverCard();acc+=dt;if(acc>.3){acc=0;tutTick();bedaTick();if(S.run){storyTick();rxTick();if((acc3+=1)%33===0)autoSave()}if(S.run)slimeTick(3);renderLed();if(S.selSt<0&&tool==='build'&&(acc2+=1)%4===0)renderInfo()}}requestAnimationFrame(loop)}
 new ResizeObserver(()=>{layout();mapDirty=true}).observe(cv.parentElement);
 fetch('brno.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{D=d;prep();layout();newGame();rebuild();
  await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);mapDirty=true;intro()})
  .catch(()=>{$('#led').textContent='MAPU SE NEPODAŘILO NAČÍST. ZKUS TO ZNOVU.'});
 requestAnimationFrame(loop);
 addStation=U(addStation);tryAdd=U(tryAdd);insertInto=U(insertInto);demolish=U(demolish);moveStation=U(moveStation);shorten=U(shorten);delLine=U(delLine);unlink=U(unlink);rewire=U(rewire);
-window.metroDebug={metrics,jobCoverage,bulvKm,undo,unlink,rewire,get UNDO(){return UNDO},get S(){return S},w2s,insertInto,hitSeg,demolish,moveStation,shorten,renderInfo,topFlows,addStation,tryAdd,step,showEnd,bulldoze,STREETS:()=>STREETS,geo,routeScore,slimeTick,SL:()=>SL,openSites,LM,nextRound};
+// reakce na akce hráče (obaluje funkce už obalené pro Zpět)
+{const _a=addStation;addStation=function(x,y){const s=_a(x,y);if(s)setTimeout(()=>rxStation(s),0);return s}
+ const _t=tryAdd;tryAdd=function(k,a,b){const Ln=S.lines[k],n0=Ln?Ln.stops.length:0,lp=Ln&&Ln.loop;const r=_t(k,a,b);if(r)setTimeout(()=>rxLine(k,a,b,n0,lp),0);return r}
+ const _d=delLine;delLine=function(k){const r=_d(k);react('delline','Linka zrušena. Krtek pláče.','beda',60000);return r}
+ const _m=demolish;demolish=function(i){const r=_m(i);react('demo','Zbouráno. Za sto let tu archeologové najdou tvoje turnikety.','beda',90000);return r}
+ const _u=unlink;unlink=function(k,i){const n=S.st[i]&&S.st[i].name,r=_u(k,i);if(r&&n)react('unl',`Linka vynechala ${esc(n)}. Ta stanice teď smutně kouká na projíždějící vlaky.`,'beda',90000);return r}
+ const _b=bulldoze;bulldoze=function(i){const n0=S.removed.size,r=_b(i);if(S.removed.size>n0){const s=STREETS[i];react('bull',s.c===1?`${esc(s.n)} je fuč?! Kde mám jako parkovat, v Rondu?`:`${esc(s.n)} je bulvár. Já se snad odstěhuju do Šlapanic.`,'lojza',45000)}return r}
+ const _bt=buyTrain;buyTrain=function(k){const n0=S.trains.length,r=_bt(k);if(S.trains.length>n0)react('train1','Další vlak! Starší souprava z Vídně, ale jezdí.');return r}
+ const _un=undo;undo=function(){const r=_un.apply(this,arguments);react('undo','Ctrl+Z. Kéž by to šlo i na magistrátu.','beda',120000);return r}}
+window.metroDebug={rx:()=>RX,lmNear:s=>lmNear(s),react:(...a)=>react(...a),metrics,jobCoverage,bulvKm,undo,unlink,rewire,get UNDO(){return UNDO},get S(){return S},w2s,insertInto,hitSeg,demolish,moveStation,shorten,renderInfo,topFlows,addStation,tryAdd,step,showEnd,bulldoze,STREETS:()=>STREETS,geo,routeScore,slimeTick,SL:()=>SL,openSites,LM,nextRound,HS};
 }

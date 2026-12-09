@@ -181,6 +181,31 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;border:2px solid var(--l
 .spd .btn{position:relative}.spd .btn[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(-4px);background:#ffd84d;color:#1a1a2e;font-size:13px;font-weight:800;white-space:nowrap;border:2px solid #1a1a2e;padding:6px 10px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .12s,transform .12s;z-index:50;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .spd .btn[data-tip]:hover::after,.spd .btn[data-tip]:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
 .spd .btn:last-child[data-tip]::after{left:auto;right:0;transform:translateY(-4px)}.spd .btn:last-child[data-tip]:hover::after{transform:none}
+.mission{background:#fff7d6;color:#1a1a2e;border:3px solid #1a1a2e;border-radius:14px;padding:10px 12px;margin-bottom:12px;box-shadow:0 4px 0 #1a1a2e}
+.mission small{display:block;font-size:12px;font-weight:700;color:#8a6d00;text-transform:uppercase;letter-spacing:.04em}.mission>b{display:block;font:900 20px "Fira Sans Condensed",sans-serif;margin:2px 0 6px}
+.mission .mbonus{text-transform:none;letter-spacing:0;color:#6b6b80;font-weight:600;margin-top:6px}
+.goal{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;padding:3px 0;color:inherit}.goal svg{width:18px;height:18px;flex:none;color:#b0a37a}.goal.ok{color:#1d7a3a}.goal.ok svg{color:#22a447}.goal.ok span{text-decoration:line-through;text-decoration-thickness:2px}
+.dlg .goal{color:var(--ink)}.dlg .goal.ok{color:#22a447}
+.who{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.who .wav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:3px solid #1a1a2e;box-shadow:0 3px 0 #1a1a2e;color:#fff}.who .wav svg{width:30px;height:30px}.who b{font:900 20px "Fira Sans Condensed",sans-serif}
+.dq{font-size:20px;font-weight:600;line-height:1.35;margin:6px 0 4px}
+.paper{background:#f6f0e1;color:#1d1d1d;border-radius:6px;padding:18px 22px 20px;box-shadow:0 6px 0 rgba(0,0,0,.35);font-family:Georgia,"Times New Roman",serif}
+.paper .mast{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px;border-bottom:4px double #1d1d1d;padding-bottom:6px}
+.paper .mast b{font:900 34px "Fira Sans Condensed",sans-serif;letter-spacing:-.01em;color:#c4161c;text-transform:uppercase}.paper .mast span{font-size:13px;font-style:italic;color:#555}
+.paper h1{font:900 clamp(26px,3.4vw,40px)/1.08 "Fira Sans Condensed",sans-serif;margin:14px 0 12px;color:#111}
+.paper .pcols{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}@media(max-width:760px){.paper .pcols{grid-template-columns:1fr}}
+.paper figure{margin:0}.paper img{width:100%;border:2px solid #1d1d1d;display:block;filter:saturate(.9)}.paper figcaption{font-size:12px;font-style:italic;color:#555;margin-top:4px}
+.paper h4{font:800 16px "Fira Sans Condensed",sans-serif;margin:0 0 4px;display:flex;gap:6px;align-items:center;border-top:1px solid #bbb;padding-top:8px}.paper h4:first-child{border-top:0;padding-top:0}.paper h4 svg{width:16px;height:16px}
+.paper p{font-size:14px;line-height:1.4;margin:0 0 8px}.paper .goal{font-family:"Fira Sans",sans-serif;color:#555}.paper .goal.ok{color:#1d7a3a}
+.pnext{margin-top:14px;font-weight:700}
+.ending{background:#f6f0e1;color:#1d1d1d;border-radius:6px;padding:14px 18px;margin:0 0 14px;font-family:Georgia,serif;box-shadow:0 5px 0 rgba(0,0,0,.3)}.ending small{display:block;font:900 18px "Fira Sans Condensed",sans-serif;color:#c4161c;text-transform:uppercase}.ending b{display:block;font:900 30px/1.1 "Fira Sans Condensed",sans-serif;margin:4px 0}
+.lenh{margin:14px 0 8px;font-size:16px}.lens{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}@media(max-width:620px){.lens{grid-template-columns:repeat(2,1fr)}}
+.lens .btn{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;min-height:58px;text-align:left}.lens .btn b{font-size:16px}.lens .btn small{font-size:12px;font-weight:600;opacity:.8}
+.fimg{object-fit:cover;object-position:50% 0;display:block}.cav .fimg,.bav .fimg{transform:translateY(8%) scale(1.06)}
+.who .wav{width:76px;height:76px;overflow:hidden;background:#8fd3ff}.who .wav .fimg{width:100%;height:100%;transform:translateY(7%)}
+.chart{display:block;width:100%;aspect-ratio:16/9;max-height:230px;object-fit:cover;border-radius:12px;border:3px solid var(--line);box-shadow:4px 4px 0 var(--line);margin:0 0 12px;background:#fff7d6}.chart.hero{max-height:210px;aspect-ratio:auto}
+.paper{background:#f6f0e1 url(assets/papir.webp)}.paper .mast b img{display:block;height:44px;width:auto;max-width:100%}.paper .pplan{margin-top:10px}.paper .pplan img{filter:none}
+.ending img{display:block;width:100%;border:2px solid #1d1d1d;border-radius:4px;margin:6px 0 10px}
+#beda .bav .wav{width:100%;height:100%;display:grid;place-items:center;color:#fff}#beda .bav .wav svg{width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -222,6 +247,6 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;border:2px solid var(--l
 </div>
 <div class="modal" id="modal"><div class="dlg"><div class="hd"><span id="dtitle">Metro ve štatlu</span><b class="mlogo">M</b></div><div class="bd" id="dbody"></div></div></div>
 <section class="end" id="end"><div class="endin" id="endin"></div></section>
-<script src="game.js?v=20261206"></script>
+<script src="game.js?v=20261217"></script>
 </body>
 </html>
