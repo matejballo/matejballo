@@ -2,7 +2,10 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Jim jede domů</title>
 <meta name="claude:search" content="Punková noir hra z pohledu shora ve stylu devadesátkových městských her: Jim jede v noci na kole domů, sbírá piva, která mu kazí řízení, a odpovídá na otázky postav jako v RPG. Doma ho čeká Nela, která se vzteky nafukuje, až vybuchne a vypustí děcka, která ho honí. Má tři životy, každé chycení jeden stojí.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,11 +57,59 @@ button{font:inherit;cursor:pointer}
 .ch b{color:var(--pink);font-weight:400;margin-right:8px}
 .bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .tb{background:#1d1b22;color:#f1eee4;border:1px solid #3a3742;border-radius:6px;min-height:44px;padding:6px 14px;font:20px VT323,monospace}
-.pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none}
-.pad button{background:#1d1b22;color:var(--acid);border:1px solid #3a3742;border-radius:10px;font:28px VT323,monospace;touch-action:none}
-.pad button.on{background:var(--pink);color:#111}
-.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
-@media(pointer:coarse){.pad{display:grid}}
+.pad{display:none;justify-content:space-between;gap:16px;margin-top:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pl,.pr{display:flex;gap:10px}
+.pad button{width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:#1d1b22;color:var(--acid);border:1px solid #3a3742;border-radius:14px;font:34px VT323,monospace;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pad small{font-size:15px;color:#f1eee499;margin-top:2px}
+.pad .gas{width:96px;border-color:var(--pink)}
+.pad button.on{background:var(--pink);color:#111}.pad button.on small{color:#111}
+@media(pointer:coarse){.pad{display:flex}}
+.mob{display:none}
+/* ---------- mobil: hra přes celý displej, rozhovory a výsledky jako modály ---------- */
+@media(max-width:900px),(max-height:520px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{background:var(--cab);touch-action:manipulation}
+  header{display:none}
+  main{display:block;padding:0;max-width:none;height:100%}
+  .cab{height:100dvh;border-radius:0;box-shadow:none;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
+  .bar{order:-1;margin:0;gap:6px;flex-wrap:nowrap}
+  .bar .tb{flex:1;min-height:40px;padding:4px 8px;font-size:18px;white-space:nowrap}
+  .mob{display:block}
+  .screen{width:100%;flex:0 0 auto;max-height:calc(100dvh - 230px);margin:0 auto;width:min(100%,calc((100dvh - 230px)*4/3))}
+  .pad{display:flex;flex:1;align-items:center;margin:0;min-height:96px}
+  .ov{position:fixed;inset:0;z-index:20;background:#0c0b0ef2;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
+  .ov.tt{background:#000}
+  .timg img{object-fit:contain}
+  .card{font-size:21px}
+  .jf{width:84px;height:84px}
+  .dlg{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:12px;font-size:21px}
+  .dlg canvas{width:72px;height:72px}
+  .ch{min-height:52px;font-size:22px}
+  .lbf input{flex:1;width:auto;font-size:22px}
+  aside{display:none;position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg);padding:max(14px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+  aside.open{display:block}
+  aside .xb{width:100%;margin-bottom:16px;background:var(--cab);color:var(--acid);font-size:22px}
+  #log{max-height:none}
+  .keys{display:none}
+}
+/* telefon na výšku: herní výřez vyplní prostor mezi lištou a ovládáním (rozměr dopočítá JS) */
+@media(max-width:900px) and (orientation:portrait){
+  .screen{flex:1 1 auto;aspect-ratio:auto;width:100%;max-height:none;min-height:0}
+  .pad{flex:0 0 auto;min-height:0;align-items:flex-end;padding-top:2px}
+}
+/* telefon na šířku: displej uprostřed, palce po stranách */
+@media(max-height:520px) and (orientation:landscape){
+  .cab{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto minmax(0,1fr);gap:6px 12px;padding-top:max(6px,env(safe-area-inset-top))}
+  .bar{grid-column:1/-1;grid-row:1}
+  .bar .tb{min-height:34px;font-size:17px}
+  .screen{grid-column:2;grid-row:2;align-self:center;height:calc(100dvh - 62px);max-height:none;width:auto;aspect-ratio:4/3}
+  .pad{display:contents}
+  .pl,.pr{grid-row:2;align-self:end;margin-bottom:8px;flex-wrap:wrap}
+  .pl{grid-column:1;justify-content:flex-start}
+  .pr{grid-column:3;justify-content:flex-end;flex-direction:column-reverse;align-items:flex-end}
+  .pad button{width:68px;height:68px}
+  .pr .gas{width:84px;height:84px}
+}
 aside h2{font:400 26px/1.1 "Rubik Dirt",Rubik,sans-serif;margin:0 0 8px}
 aside section{margin-bottom:22px}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -93,17 +144,17 @@ kbd{font:16px VT323,monospace;border:1px solid currentColor;border-radius:4px;pa
       </div>
     </div>
     <div class="pad" id="pad">
-      <button class="u" data-k="up" aria-label="Šlapat">▲</button>
-      <button class="l" data-k="left" aria-label="Doleva">◀</button>
-      <button class="d" data-k="down" aria-label="Brzda">▼</button>
-      <button class="r" data-k="right" aria-label="Doprava">▶</button>
+      <div class="pl"><button data-k="left" aria-label="Doleva">◀</button><button data-k="right" aria-label="Doprava">▶</button></div>
+      <div class="pr"><button data-k="down" aria-label="Brzda">▼<small>brzda</small></button><button data-k="up" class="gas" aria-label="Šlapat">▲<small>šlapat</small></button></div>
     </div>
     <div class="bar">
       <button class="tb" id="mute">Hudba: zap</button>
       <button class="tb" id="pause">Pauza (P)</button>
+      <button class="tb mob" id="infob" aria-controls="info" aria-expanded="false">Deník a návod</button>
     </div>
   </div>
-  <aside>
+  <aside id="info">
+    <button class="tb mob xb" id="infox">Zpátky do hry ✕</button>
     <section>
       <h2>Co dělá pivo</h2>
       <ul class="steps">
@@ -115,6 +166,7 @@ kbd{font:16px VT323,monospace;border:1px solid currentColor;border-radius:4px;pa
     </section>
     <section>
       <h2>Ovládání</h2>
+      <p class="mob touchhelp">Levý palec ◀ ▶ zatáčí, pravý ▲ šlape a ▼ brzdí. V rozhovoru ťukni na odpověď.</p>
       <ul class="keys">
         <li><kbd>↑</kbd>/<kbd>W</kbd> šlapat, <kbd>↓</kbd>/<kbd>S</kbd> brzda</li>
         <li><kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd> zatáčet</li>
@@ -134,10 +186,10 @@ kbd{font:16px VT323,monospace;border:1px solid currentColor;border-radius:4px;pa
 {
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
-const VW=640,VH=480,T=48,NB=9,P=8,MW=NB*P+2,MH=MW;
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+let VW=640,VH=480;const T=48,NB=9,P=8,MW=NB*P+2,MH=MW;
 const dpr=Math.min(2,window.devicePixelRatio||1);
-cv.width=VW*dpr;cv.height=VH*dpr;
-const view=document.createElement('canvas');view.width=VW*dpr;view.height=VH*dpr;
+const view=document.createElement('canvas');
 const g=view.getContext('2d');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,p)=>a+(b-a)*p;
 const FONT='VT323, monospace',DIRT='"Rubik Dirt", Rubik, sans-serif';
@@ -153,7 +205,7 @@ const TC=document.createElement('canvas');TC.width=TC.height=256;
 function tint(img,k){const t=TC.getContext('2d');t.globalCompositeOperation='source-over';t.clearRect(0,0,256,256);t.drawImage(img,0,0,256,256);t.globalCompositeOperation='source-atop';t.fillStyle=`rgba(235,30,40,${k*.55})`;t.fillRect(0,0,256,256);t.globalCompositeOperation='source-over';return TC}
 
 /* ---------- žebříček: vyplň Supabase URL a anon klíč, jinak se ukládá jen do prohlížeče ---------- */
-const LB={url:'',key:''};
+const LB={url:'https://amicbpzwygbyvntxcukv.supabase.co',key:'sb_publishable_po2iteib9sZm9Php9aBXkg_l8Ktp2mi'};
 
 /* ---------- náhoda ---------- */
 function hash(a,b){let h=Math.imul(a,374761393)+Math.imul(b,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296}
@@ -331,14 +383,14 @@ function reset(){
   buildWorld();
   J={x:5*T,y:1.3*T,a:0,s:0,stun:0,inv:0,thrown:0,tx0:0,ty0:0,tx1:0,ty1:0,crashCD:0};
   S={mode:'play',t:0,b:0,anger:6,lives:3,score:0,boomed:false,boomT:0,kids:[],msgs:[],shake:0,inv:0,invT:9,
-     field:new Int16Array(MW*MH),fieldT:0,kidT:0,cineT:0,parts:[],warned:{},dying:false,cans:0,luk:null,lukT:9};
+     field:new Int16Array(MW*MH),fieldT:0,kidT:0,cineT:0,parts:[],warned:{},dying:false,cans:0,luk:null,lukT:9,gulps:0,home:false,run:Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
   hist=[];logEl.innerHTML='';
 }
 const logEl=$('log');
 function log(t){const li=document.createElement('li');li.textContent=t;logEl.prepend(li)}
 function msg(t,c){S.msgs.push({t,life:4.5,c:c||'#f1eee4'});if(S.msgs.length>3)S.msgs.shift()}
 const JQ=['Jim: Tohle je fakt poslední.','Jim: Já jsem v pohodě, vole.','Jim: Nela to pochopí.','Jim: Ještě jedno nikoho nezabilo.','Jim: Kolo jede samo, já jen řídím.','Jim: Kde je domov? Tam, kde je pivo.'];
-function beer(n){S.b=Math.max(0,S.b+n);if(n>0){if(Math.random()<.6)setTimeout(()=>S&&msg(pick(JQ),'#e8b48a'),700);S.score+=100*n;if(!S.boomed)S.anger+=4*n;sfx('glug')}}
+function beer(n){S.b=Math.max(0,S.b+n);if(n>0){if(Math.random()<.6)setTimeout(()=>S&&msg(pick(JQ),'#e8b48a'),700);S.score+=100*n;S.gulps+=n;if(!S.boomed)S.anger+=4*n;sfx('glug')}}
 function ang(n){if(!S.boomed)S.anger=clamp(S.anger+n,0,100)}
 function life(n){S.lives=clamp(S.lives+n,0,5);if(n<0)sfx('hit')}
 
@@ -382,8 +434,18 @@ function sfx(k){
 function mk(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
 const glow=(col)=>mk(128,128,(c,w)=>{const gr=c.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,w,w)});
 const LAMP=glow('rgba(255,205,130,.55)'),NEON=glow('rgba(255,45,135,.6)'),NEONC=glow('rgba(56,225,255,.55)'),HEAD=glow('rgba(255,240,190,.5)'),HOMEG=glow('rgba(217,255,58,.6)');
-const VIG=mk(VW,VH,(c,w,h)=>{const gr=c.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,h*.85);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.75)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
-const SCAN=mk(VW,VH,(c,w,h)=>{c.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<h;y+=3)c.fillRect(0,y,w,1)});
+let VIG,SCAN;
+function fx(){VIG=mk(VW,VH,(c,w,h)=>{const gr=c.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,h*.85);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.75)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
+SCAN=mk(VW,VH,(c,w,h)=>{c.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<h;y+=3)c.fillRect(0,y,w,1)})}
+/* velikost výřezu: na počítači 640×480, na mobilu na výšku užší a vyšší, aby vyplnil displej */
+const scr=document.querySelector('.screen'),PORT=matchMedia('(max-width:900px) and (orientation:portrait)');
+function fit(){
+  let w=640,h=480;
+  if(PORT.matches){const r=scr.getBoundingClientRect();w=480;h=r.width>0?clamp(Math.round(480*r.height/r.width),360,800):640}
+  if(w===VW&&h===VH&&VIG)return;
+  VW=w;VH=h;cv.width=view.width=VW*dpr;cv.height=view.height=VH*dpr;fx();
+}
+fit();addEventListener('resize',()=>requestAnimationFrame(fit));
 const GR=document.createElement('canvas');GR.width=160;GR.height=120;const grc=GR.getContext('2d');const grImg=grc.createImageData(160,120);
 function grain(){const d=grImg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}grc.putImageData(grImg,0,0)}
 const rain=Array.from({length:110},()=>({x:Math.random()*VW,y:Math.random()*VH,v:500+Math.random()*300}));
@@ -520,7 +582,7 @@ function choose(i){
   log(`${a[0]} → ${res}`);
   card.querySelector('.say').textContent=res;
   const chs=card.querySelector('.chs');chs.innerHTML='';
-  const b=document.createElement('button');b.className='go';b.textContent='Jet dál (mezerník)';b.onclick=closeDialog;chs.append(b);b.focus({preventScroll:true});
+  const b=document.createElement('button');b.className='go';b.textContent=TOUCH?'Jet dál':'Jet dál (mezerník)';b.onclick=closeDialog;chs.append(b);b.focus({preventScroll:true});
 }
 function closeDialog(){
   if(!cur||!cur.done)return;if(cur.ent)cur.ent.used=true;cur=null;ov.hidden=true;
@@ -801,8 +863,8 @@ function showCard(html,mood){card.className='card';card.innerHTML='<canvas class
 const lbHtml='<form id="lbf" class="lbf"><label for="lbn" class="sr">Tvoje jméno</label><input id="lbn" maxlength="16" placeholder="Tvoje jméno" autocomplete="nickname"><button class="go" type="submit">Uložit skóre</button></form><p class="lbh">Žebříček</p><ol id="lbl" class="lbl"></ol>';
 const localTop=()=>{try{return JSON.parse(localStorage.getItem('jim-top'))||[]}catch(e){return[]}};
 const lbHead=()=>({apikey:LB.key,Authorization:'Bearer '+LB.key,'Content-Type':'application/json'});
-async function lbTop(){if(LB.url){const r=await fetch(LB.url+'/rest/v1/scores?select=name,score,title&order=score.desc&limit=10',{headers:lbHead()});if(!r.ok)throw new Error(r.status);return r.json()}return localTop()}
-async function lbSave(row){if(LB.url){const r=await fetch(LB.url+'/rest/v1/scores',{method:'POST',headers:{...lbHead(),Prefer:'return=minimal'},body:JSON.stringify(row)});if(!r.ok)throw new Error(r.status)}else{const a=localTop();a.push(row);a.sort((x,y)=>y.score-x.score);try{localStorage.setItem('jim-top',JSON.stringify(a.slice(0,10)))}catch(e){}}}
+async function lbTop(){if(LB.url){const r=await fetch(LB.url+'/rest/v1/jim_scores?select=name,score,title&order=score.desc,created_at.asc&limit=10',{headers:lbHead()});if(!r.ok)throw new Error(r.status);return r.json()}return localTop()}
+async function lbSave(row){if(LB.url){const r=await fetch(LB.url+'/rest/v1/rpc/jim_submit',{method:'POST',headers:lbHead(),body:JSON.stringify({p_run:S.run,p_name:row.name,p_score:row.score,p_title:row.title,p_beers:S.gulps,p_secs:Math.ceil(S.t),p_lives:S.lives,p_home:S.home})});if(!r.ok)throw new Error(r.status)}else{const a=localTop();a.push(row);a.sort((x,y)=>y.score-x.score);try{localStorage.setItem('jim-top',JSON.stringify(a.slice(0,10)))}catch(e){}}}
 async function lbShow(me){
   const ol=$('lbl');if(!ol)return;
   try{const rows=await lbTop();ol.innerHTML='';
@@ -813,7 +875,7 @@ async function lbShow(me){
 function lbSetup(){
   const f=$('lbf'),inp=$('lbn');if(!f)return;
   try{inp.value=localStorage.getItem('jim-name')||''}catch(e){}
-  inp.focus({preventScroll:true});lbShow();
+  if(!TOUCH)inp.focus({preventScroll:true});lbShow();
   f.onsubmit=async e=>{e.preventDefault();const name=inp.value.trim().replace(/\s+/g,' ').slice(0,16);if(!name){inp.focus();return}
     try{localStorage.setItem('jim-name',name)}catch(e){}
     const row={name,score:S.score|0,title:trophy()};f.querySelectorAll('input,button').forEach(x=>x.disabled=true);
@@ -824,7 +886,7 @@ function finish(){S.score+=S.lives*200;if(S.score>best){best=S.score;try{localSt
 function trophy(){const w=S.mode==='over'&&S.lives>0;if(S.b>=10)return'Jim, pivní legenda';if(S.lives<=0)return'Jim, hozenej děckama';if(S.boomed)return'Jim, přeživší výbuchu';if(S.b===0)return'Jim, abstinent (podezřelý)';if(S.anger<40)return'Jim, vzorný manžel';return'Jim, legenda Rumbaru'}
 function stats(){return `<p style="color:#ff2d87;font-size:26px">Titul: ${trophy()}</p><div class="stats"><span>piv: ${S.b}</span><span>čas: ${S.t|0} s</span><span>životy: ${S.lives}</span><span>body: ${S.score}</span><span>rekord: ${best}</span></div>`}
 function win(){
-  S.mode='over';S.score+=1000+(S.boomed?S.boomT*10|0:(100-S.anger)*10|0);finish();sfx('win');
+  S.mode='over';S.home=true;S.score+=1000+(S.boomed?S.boomT*10|0:(100-S.anger)*10|0);finish();sfx('win');
   let h,p;
   if(S.boomed){h='Přežil jsi děcka';p='Doma jsou jen trosky a ticho. Nela se pomalu slepuje dohromady. Děcka usnula na gauči. Ty taky.'}
   else if(S.anger<40){h='Doma včas';p='Nela tě políbí. „Kdo jsi a co jsi udělal s Jimem?“'}
@@ -847,7 +909,7 @@ function setMusic(on){musicOn=on;if(musicGain)musicGain.gain.value=on?.5:0;$('mu
 $('mute').onclick=()=>{audioInit();setMusic(!musicOn)};
 function togglePause(){
   if(!S)return;
-  if(S.mode==='play'){S.mode='paused';card.className='card';card.innerHTML='<h2>Pauza</h2><p>Jim kouká do louže a přemýšlí o životě.</p><button class="go" id="res">Pokračovat (P)</button>';ov.hidden=false;$('res').onclick=togglePause;$('res').focus({preventScroll:true})}
+  if(S.mode==='play'){S.mode='paused';card.className='card';card.innerHTML='<h2>Pauza</h2><p>Jim kouká do louže a přemýšlí o životě.</p><button class="go" id="res">'+(TOUCH?'Pokračovat':'Pokračovat (P)')+'</button>';ov.hidden=false;$('res').onclick=togglePause;$('res').focus({preventScroll:true})}
   else if(S.mode==='paused'){S.mode='play';ov.hidden=true}
 }
 $('pause').onclick=togglePause;
@@ -865,10 +927,24 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
-document.querySelectorAll('.pad button').forEach(b=>{
-  const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on');b.setPointerCapture?.(e.pointerId)},off=()=>{keys[k]=0;b.classList.remove('on')};
-  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
-});
+/* dotyk: každý prst drží jedno tlačítko a může po nich přejíždět (◀ ↔ ▶, ▲ ↔ ▼) */
+const pad=$('pad'),fingers=new Map();
+function padSync(){const on=new Set(fingers.values());pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k,v=on.has(k);keys[k]=v?1:0;b.classList.toggle('on',v)})}
+function padAt(e){const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('.pad button');return b?b.dataset.k:null}
+pad.addEventListener('pointerdown',e=>{const k=padAt(e);if(!k)return;e.preventDefault();fingers.set(e.pointerId,k);padSync();if(navigator.vibrate)navigator.vibrate(8)});
+addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;const k=padAt(e);if(k&&k!==fingers.get(e.pointerId)){fingers.set(e.pointerId,k);padSync()}},{passive:true});
+const lift=e=>{if(fingers.delete(e.pointerId))padSync()};
+addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+/* Deník a návod (na mobilu jako okno přes hru) */
+const info=$('info');
+function infoOpen(){if(S&&S.mode==='play')togglePause();info.classList.add('open');$('infob').setAttribute('aria-expanded','true');$('infox').focus({preventScroll:true})}
+function infoClose(){info.classList.remove('open');$('infob').setAttribute('aria-expanded','false');if(S&&S.mode==='paused')togglePause()}
+$('infob').onclick=infoOpen;$('infox').onclick=infoClose;
+addEventListener('keydown',e=>{if(e.code==='Escape'&&info.classList.contains('open'))infoClose()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.mode==='play')togglePause()});
+if(TOUCH)$('start').textContent='Šlapat!';
+if(TOUCH)$('pause').textContent='Pauza';
 
 /* ---------- start ---------- */
 function boot(d){
